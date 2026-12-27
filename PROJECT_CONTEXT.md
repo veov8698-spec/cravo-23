@@ -4,6 +4,8 @@
 
 ## 1. Ambiente, Repositório e Deploy
 - **Pasta local ativa:** `C:\Users\lexke\Downloads\CRAVOS-23`
+- **Cérebro Obsidian conectado:** `C:\Users\lexke\OneDrive\Documentos\Obsidian Vault\Facial ASMR\` (comece por `06_Sempre_Ler_IA\00_LEIA_PRIMEIRO_IA.md` e `01_Arquitetura_e_Codigo\Mapa_Arquivos_e_Linhas.md`)
+- **Instruções automáticas de IA:** `CLAUDE.md` na raiz do repositório
 - **Build estático:** `public/` (fonte editável) → copiar/sincronizar para `dist/` (ou `npm run build` via Vite).
 - **GitHub:** `https://github.com/veov8698-spec/cravo-23` (branch `main`, user `kelvinlex` / `llexkelvin10@gmail.com`).
 - **Vercel (produção pública):** `https://cravo-23.vercel.app` (projeto `veov8698-5582s-projects/cravo-23`, CLI autenticada).
