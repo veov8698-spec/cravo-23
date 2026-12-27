@@ -16,7 +16,7 @@ export class Matter {
   strand(l, o = {}) { if (!this.free.length) { let i = this.S.findIndex(s => s.st == 'rest' && !s.fade); if (i < 0) i = this.S.findIndex(s => s.st == 'free'); if (i < 0) i = 0; this.conv?.(this.S[i]); this.kill(this.S[i]); } const slot = this.free.pop(), n = l.n, t = new T.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).cross(n).normalize(), max = o.len ?? l.len, th = o.th ?? l.th; const s = { slot, l, len: 0, q: 0, max, th, n: n.clone(), t, b: new T.Vector3().crossVectors(n, t), base: l.p.clone().addScaledVector(n, -.01), P: [], st: 'grow', age: 0, seed: l.seed * 100 + Math.random() * 50, amt: 1, type: l.type, mode: o.mode || l.mode, bloody: 0, vid: this.H.nearest(l.p), wait: o.wait || null };
     s.rate = o.rate ?? (l.burst ? 3.2 : l.type == 3 ? rnd(.26, .46) : l.type == 7 ? rnd(.22, .38) : l.type < 3 ? rnd(.24, .44) : rnd(.18, .34)); s.ln = rnd(.22, .55); s.lump = s.mode == 'amassado' ? .62 : l.type == 3 ? .42 : l.type < 3 ? .3 : .14; s.flat = s.mode == 'amassado' ? .72 : s.mode == 'espiral' ? .9 : 1; s.bend = { reto: .66, amassado: .82, espiral: .70, dobra: .16, partes: .5 }[s.mode] ?? .35; s.seg = Math.max(.010, max / (NR - 2)); if (l.type == 8) { s.ball = 1; s.th = l.th * 1.25; s.seg = s.th * 2 / (NR - 1); s.max = s.th * 2; s.rate = .16; } s.P.push({ p: s.base.clone(), q: s.base.clone(), k: 0 }); this.S.push(s); return s; }
   // direção instantânea de saída: é ela que cria retos, amassados e espirais
-  dir(s, u) { const o = e0.copy(s.n); if (s.ball) return o; const m = s.mode, w = u / s.th; if (m == 'amassado') { const f = .30; o.multiplyScalar(.50).addScaledVector(s.t, (nz(w * f + s.seed) - .5) * 3.6).addScaledVector(s.b, (nz(w * f * 1.23 + s.seed + 40) - .5) * 3.6); } else if (m == 'espiral') { const a = w / 2.05 + s.seed; o.multiplyScalar(.36).addScaledVector(s.t, Math.cos(a)).addScaledVector(s.b, Math.sin(a)); } else if (m == 'reto') o.addScaledVector(s.t, s.ln * .8 + .10 * Math.sin(w * .22 + s.seed)); else o.addScaledVector(s.t, s.ln + .12 + .5 * (nz(w * .10 + s.seed) - .5)).addScaledVector(s.b, .5 * (nz(w * .12 + s.seed + 9) - .5)); return o.normalize(); }
+  dir(s, u) { const o = e0.copy(s.n); if (s.ball) return o; const m = s.mode, w = u / s.th; if (m == 'amassado') { const f = .30; o.multiplyScalar(.50).addScaledVector(s.t, (nz(w * f + s.seed) - .5) * 3.6).addScaledVector(s.b, (nz(w * f * 1.23 + s.seed + 40) - .5) * 3.6); } else if (m == 'espiral') { const a = w / 2.05 + s.seed; o.multiplyScalar(.36).addScaledVector(s.t, Math.cos(a)).addScaledVector(s.b, Math.sin(a)); } else if (m == 'reto') o.addScaledVector(s.t, s.ln * .85 + .22 * Math.sin(w * .28 + s.seed)).addScaledVector(s.b, .18 * (nz(w * .24 + s.seed + 13) - .5)); else o.addScaledVector(s.t, s.ln + .12 + .5 * (nz(w * .10 + s.seed) - .5)).addScaledVector(s.b, .5 * (nz(w * .12 + s.seed + 9) - .5)); return o.normalize(); }
   extrude(s, dl) { while (dl > 1e-6) { const d = Math.min(dl, s.seg * .5); dl -= d; s.len += d; const e = this.dir(s, s.len), P = s.P, L = P.length; for (let i = 0; i < L - (L > 1 ? 1 : 0); i++) { P[i].p.addScaledVector(e, d); P[i].q.addScaledVector(e, d); } if (L == 1) { P.push({ p: s.base.clone(), q: s.base.clone(), k: 0 }); continue; } if (P[L - 2].p.distanceTo(s.base) > s.seg && L < NR) { P.push({ p: s.base.clone(), q: s.base.clone(), k: 0 }); if (L >= 3) P[L - 3].k = P[L - 3].p.distanceTo(P[L - 1].p); } } }
   grow(s, dl) { if (s.st == 'grow') s.q += dl; }
   release(s, v) { if (s.st != 'grow') return; s.st = 'free'; s.age = 0; while (s.P.length < 3) { const p = s.P[s.P.length - 1].p.clone().addScaledVector(s.n, -.01); s.P.push({ p, q: p.clone(), k: 0 }); } s.P.forEach((a) => { a.q.copy(a.p); if (v) a.q.addScaledVector(v, -1); }); s.onRel?.(s); }
@@ -47,13 +47,13 @@ export class Matter {
             P[i].q.copy(p); } this.mesh(s); continue; }
         for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0; v0.copy(tip).lerp(s.st == 'grow' ? s.base : v1.copy(tip).addScaledVector(ctx.down, s.len), t); v0.addScaledVector(ctx.down, Math.sin(t * Math.PI) * s.len * .16).addScaledVector(s.t, Math.sin(t * 9 + s.seed) * s.th * .5); P[i].p.lerp(v0, .5); if (s.st != 'grow') { const pn = H.penS(P[i].p) + s.th; if (pn > 0 && P[i].p.z > -4) { v1.copy(P[i].p); H.snap(v1, v2); P[i].p.addScaledVector(v2, pn); } } P[i].q.copy(P[i].p); } this.mesh(s); continue; }
       if (s.st == 'stick' && !s.fade) {
-        const L0 = P.length, ai = s.ai || 0, g = 11.5;
+        const L0 = P.length, ai = Math.min(s.ai || 0, L0 - 1), g = 6.8;
         for (let i = 0; i < L0; i++) {
           const a = P[i];
           if (i == ai) { a.p.copy(s.loc[ai]).applyMatrix4(ctx.con.m); a.q.copy(a.p); }
-          else { v0.copy(a.p).sub(a.q).multiplyScalar(.88); a.q.copy(a.p); a.p.add(v0).addScaledVector(ctx.down, g * dt * dt); }
+          else { v0.copy(a.p).sub(a.q).multiplyScalar(.85); a.q.copy(a.p); a.p.add(v0).addScaledVector(ctx.down, g * dt * dt); }
         }
-        for (let it = 0; it < 5; it++) {
+        for (let it = 0; it < 6; it++) {
           for (let i = 0; i < L0 - 1; i++) {
             const a = P[i].p, b = P[i + 1].p; v0.copy(b).sub(a);
             const L = v0.length() || 1e-5, f = (L - s.seg) / L;
@@ -61,13 +61,20 @@ export class Matter {
             else if (i + 1 == ai) a.addScaledVector(v0, f);
             else { a.addScaledVector(v0, f * .5); b.addScaledVector(v0, -f * .5); }
           }
+          // preserva a curvatura natural do cravo em vez de esticar duro como um palito
+          for (let i = 0; i < L0 - 2; i++) {
+            const a = P[i], c = P[i + 2]; if (!a.k) continue;
+            v0.copy(c.p).sub(a.p); const L = v0.length() || 1e-5, f = (L - a.k) / L * .36 * s.bend;
+            if (i != ai) a.p.addScaledVector(v0, f);
+            if (i + 2 != ai) c.p.addScaledVector(v0, -f);
+          }
           P[ai].p.copy(s.loc[ai]).applyMatrix4(ctx.con.m);
         }
         for (let i = 0; i < L0; i++) {
           if (i == ai) continue;
           const a = P[i]; v0.copy(a.p); H.snap(v0, v1);
-          const h = v2.copy(a.p).sub(v0).dot(v1) - s.th * .72 - ctx.pad(v0);
-          if (h < 0 && a.p.z > -4) { a.p.addScaledVector(v1, Math.min(.05, -h)); a.q.lerp(a.p, .75); }
+          const h = v2.copy(a.p).sub(v0).dot(v1) - s.th * .78 - ctx.pad(v0);
+          if (h < 0 && a.p.z > -4) { a.p.addScaledVector(v1, Math.min(.06, -h)); a.q.lerp(a.p, .78); }
         }
         this.mesh(s); continue;
       }
@@ -78,7 +85,7 @@ export class Matter {
       const sk = Math.ceil(s.th * 1.7 / s.seg) + 1, rr = s.th * 1.45; for (let it = 0; it < 5; it++) { for (let i = 0; i < L0 - 1; i++) { const a = P[i].p, b = P[i + 1].p; v0.copy(b).sub(a); const L = v0.length() || 1e-5, f = (L - s.seg) / L * .5; if (s.st == 'grow' && i + 1 == L0 - 1) { if (L > s.seg) a.addScaledVector(v0, f * 2); } else { a.addScaledVector(v0, f); b.addScaledVector(v0, -f); } }
         for (let i = 0; i < L0 - 2; i++) { const a = P[i], c = P[i + 2]; if (!a.k) continue; v0.copy(c.p).sub(a.p); const L = v0.length() || 1e-5, f = (L - a.k) / L * .5 * s.bend; a.p.addScaledVector(v0, f); if (!(s.st == 'grow' && i + 2 == L0 - 1)) c.p.addScaledVector(v0, -f); if (it == 4) a.k += (L - a.k) * Math.min(1, dt * (s.mode == 'dobra' ? 1.6 : .5)); }
         if (it > 2 && !s.ball && s.mode != 'reto') for (let i = 0; i < L0; i++) for (let j = i + sk; j < L0; j++) { const a = P[i].p, b = P[j].p; v0.copy(b).sub(a); const L = v0.length(); if (L < rr && L > 1e-5) { v0.multiplyScalar((rr - L) / L * .4); a.sub(v0); if (j < L0 - 1) b.add(v0); } } }
-      if (con) { let nt = 0; for (let i = 0; i < end; i++) { const a = P[i], k = con.push(a.p, s.th * .8, a.q); if (k) { a.q.copy(a.p); a.hit = 1; nt++; if (nt < 4) ctx.touch?.(s, k, dt); } else a.hit = 0; } if (nt) { let str = 0; for (let i = 0; i < L0 - 1; i++) str += P[i].p.distanceTo(P[i + 1].p); str /= s.seg * (L0 - 1); s.ct2 = (s.ct2 || 0) + dt * Math.min(3, ctx.spd() * .16); if (s.st == 'grow' ? str > 1.45 && s.len > .05 : s.ct2 > .55) { s.ct2 = 0; if (ctx.snag(s)) { this.mesh(s); continue; } } } else s.ct2 = 0; }
+      if (con) { let nt = 0; for (let i = 0; i < end; i++) { const a = P[i], k = con.push(a.p, s.th * .8, a.q); if (k) { a.q.copy(a.p); a.hit = 1; nt++; if (nt < 4) ctx.touch?.(s, k, dt); } else a.hit = 0; } if (nt) { let str = 0; for (let i = 0; i < L0 - 1; i++) str += P[i].p.distanceTo(P[i + 1].p); str /= s.seg * (L0 - 1); s.ct2 = (s.ct2 || 0) + dt * Math.min(3, ctx.spd() * .16); if (s.st == 'grow' ? str > 1.85 && s.len > .08 : s.ct2 > .72) { s.ct2 = 0; if (ctx.snag(s)) { this.mesh(s); continue; } } } else s.ct2 = 0; }
       if (s.st == 'free' && s.age > .1) for (const a of P) { v0.copy(a.p); H.snap(v0, v1); const h = v2.copy(a.p).sub(v0).dot(v1) - s.th * .72 - ctx.pad(v0); if (h < 0 && a.p.z > -4) { a.p.addScaledVector(v1, Math.min(.05, -h)); a.q.lerp(a.p, .86); } } else if (s.st == 'grow') for (let i = 0; i < L0 - 1; i++) { const a = P[i].p, h = v0.copy(a).sub(s.base).dot(s.n) - s.th * .7; if (a.distanceToSquared(s.base) > .03) { v0.copy(a); H.snap(v0, v1); const g2 = v2.copy(a).sub(v0).dot(v1) - s.th * .85; if (g2 < 0) { a.addScaledVector(v1, Math.min(.06, -g2)); P[i].q.lerp(a, .80); } } else if (h < 0) { a.addScaledVector(s.n, -h); P[i].q.lerp(a, .7); } }
       if (con && s.st != 'rest') for (let i = 0; i < end; i++) if (con.push(P[i].p, s.th * .8)) P[i].q.copy(P[i].p);
       if (s.st == 'free' && s.age > 2.4) { s.st = 'rest'; { let lo = 9; for (const a of P) { v0.copy(a.p); H.snap(v0, v1); lo = Math.min(lo, v2.copy(a.p).sub(v0).dot(v1)); } H.snap(v0.copy(this.mid(s)), v1); const m = lo - s.th * .8 - ctx.pad(v0); if (m > 0 || m < -.01) for (const a of P) a.p.addScaledVector(v1, -m); } s.vid = H.nearest(this.mid(s)); } this.mesh(s); }

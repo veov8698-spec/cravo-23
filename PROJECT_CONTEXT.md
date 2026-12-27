@@ -31,13 +31,13 @@
 1. **Lupa (`#lens`):** sincronização corrigida em `placeLens()` + `draw()` para nunca ficar sem zoom ao sair do menu.
 2. **Indicador circular dos extratores:** `ringR` ajustado ao raio exato da argola (`ringx`, `ringm`, `ring`, `loop`, `precision`).
 3. **Ponta fina (`lancet`):** abertura suave animada (`openHole` / `opening`, ~0,95s) em vez de abrir instantaneamente.
-4. **Cravos nas pontas das ferramentas:** em `'stick'` só o ponto mais próximo fica ancorado (`s.ai`); resto balança pela gravidade e cai na pele mais facilmente em ferramentas finas.
+4. **Cravos nas pontas das ferramentas:** em `'grow'` um engate libera o cravo na pele (em vez de grudar reto no aro); em `'stick'` preserva a curvatura natural (`a.k`), balança suave (`g=6.8`), tem chance baixa (18%) de grudar e cai naturalmente na pele.
 5. **Controles mobile:** pan reto com 2 dedos + zoom por pinça; ferramenta permanece visível e controlada pelo indicador `#tgrip` no cabo.
 6. **Otimização mobile (Adreno 610):** `baixa` usa `MeshLambertMaterial` + SH (`leanSkin`), desenho direto na tela (`fx: false`), sombra `512` por `shadowDirty`, ícones assíncronos em cache (`localStorage`), LOD preservando lesões, lupa desligada de fábrica. **`ultra` (PC) 100% intacto.**
 7. **Cravos realistas (`skin.js` → `bhKind`):** 3 estilos procedurais no shader sem custo extra de malha (1: bolinha escura saliente + sulco; 2: núcleo preto brilhante + anel âmbar + halo claro; 3: cratera com tampão marrom granuloso + linhas radiais).
 8. **Água da bacia (`main.js` + `scene.js`):** rastreia cor real acumulada dos cravos/espinhas (`extTint`/`waterC`) e suja a água com turbidez e partículas escuras em suspensão.
 9. **Respingos de pus na câmera e líquidos escorrendo (`Nano Banana`):**
-   - `pus_tex.jpg` e `blood_tex.jpg` (512×512) aplicadas em `post.fin` (câmera) e `skin.js` (rastros na pele).
+   - `pus_tex.jpg` e `blood_tex.jpg` (512×512) aplicadas em `post.fin` (câmera) e `skin.js` via `vSU` (sem esticamento planar nas laterais do rosto; sangue com transição suave Beer-Lambert e `mSmear` sem linhas de risco).
    - `Liquid` grava fluxo vertical no canal `.b`; `stepSplat()` faz wobble elástico no impacto, deformação/sag gravitacional contínuo e gotas pulsantes que arrastam a textura de pus para baixo com micro-relevo normal e veias de sangue.
    - `exude()` + `matter.js`: pus e sangue mais brilhantes/realistas, escorrendo e deformando suavemente no relevo da pele até secar.
 
