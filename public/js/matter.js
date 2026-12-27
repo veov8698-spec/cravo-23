@@ -133,7 +133,8 @@ export class Matter {
       const rm = o.matrix; rm.makeBasis(v1, v2, d.n);
       o.quaternion.setFromRotationMatrix(rm);
       const r = Math.max(0, d.r);
-      o.scale.set(r * (d.run ? .92 : 1), r * (d.run ? (d.pus ? 1.38 : 1.48) : 1.04), r * (d.pus ? .50 : .46));
+      const wb = d.run && d.left > 0 ? 1 + .11 * Math.sin(d.age * 7.5 + d.R * 90) : 1;
+      o.scale.set(r * (d.run ? .90 / wb : 1), r * (d.run ? (d.pus ? 1.44 : 1.54) * wb : 1.04), r * (d.pus ? .50 : .46));
       o.updateMatrix();
       this.blood.setMatrixAt(i, o.matrix);
       if (d.pus) this.blood.setColorAt(i, d.pus);

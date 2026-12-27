@@ -88,7 +88,7 @@ void deform(inout vec3 p,inout vec3 n){
 `;
 let FCOM = NOISE_LOD + LES + PRESS + /*glsl*/`
 varying vec3 vRest; varying vec3 vRN; varying vec2 vSU; varying vec3 vFA; uniform mat3 normalMatrix;
-uniform sampler2D uSkin,uDetail,uMicro,uRelief,uPaste,uWet; uniform vec3 uTone,uHairC; uniform float uAge,uMoist,uTime,uInspect,uFlush,uLid,uDark; uniform float uBand[12]; uniform vec4 uT0,uT1,uTR; uniform vec3 uTPc; uniform sampler2D uNo; uniform vec4 uNoK; uniform vec4 uAr[5]; uniform float uAK[5]; uniform float uArOn;
+uniform sampler2D uSkin,uDetail,uMicro,uRelief,uPaste,uWet; uniform sampler2D uPusT,uBloodT; uniform vec3 uTone,uHairC; uniform float uAge,uMoist,uTime,uInspect,uFlush,uLid,uDark; uniform float uBand[12]; uniform vec4 uT0,uT1,uTR; uniform vec3 uTPc; uniform sampler2D uNo; uniform vec4 uNoK; uniform vec4 uAr[5]; uniform float uAK[5]; uniform float uArOn;
 float gFilm,gFilmR,gSSS,gAO; vec3 gCCN,gSoftN;
 vec3 sssShadow(float s){ return pow(vec3(s),mix(vec3(1.),vec3(.62,.93,1.08),gSSS)); }
 vec3 sssIrr(vec3 n,vec3 l,vec3 c){ float a=dot(gSoftN,l),b=dot(n,l); vec3 nl=mix(vec3(b),vec3(a),vec3(.72,.42,.26)*gSSS); vec3 w=vec3(.34,.13,.07)*gSSS; vec3 e=clamp((nl+w)/(1.+w),0.,1.); return e*e*(3.-2.*e)*.25*c+e*.75*c; }
@@ -184,8 +184,8 @@ let FCOLOR = /*glsl*/`
   vec3 w0=bub(vRest*7.5+11.); float r0=w0.z, big0=smoothstep(.62,.7,vn(vRest*4.1+3.)); fG=vec3(w0.xy,0.)*big0*.85*smoothstep(.46,.30,r0)*(1.-thin*.5)+vec3(w1.xy,0.)*mix(.34,.95,thin)*smoothstep(.5,.2,r1)+vec3(w2.xy,0.)*mix(.26,.45,thin)*smoothstep(.5,.2,r2); e1=max(e1,big0*smoothstep(.05,.0,abs(r0-.43))); fSp=thin; float dn=smoothstep(.02,.62,th+(.5-r1)*.10); op=foam*clamp(dn*.97+(e1*.42+e2*.34)*thin*smoothstep(.004,.05,th)+.12*thin*smoothstep(.006,.05,th),0.,.985); pc=mix(vec3(.97,.985,.995),vec3(1.06,1.07,1.08),smoothstep(.2,1.4,th))*(.95+.06*smoothstep(.5,.1,r2))*(1.-.10*e2*(1.-thin)-.13*e1*(1.-thin)); }
  if(clay>.3) pc*=.93+.12*texture2D(uMicro,vRest.xy*.31).b;
  vec2 pH=vec2(texture2D(uPaste,vSU+dUx).a-th,texture2D(uPaste,vSU+dUy).a-th)*.085; 
- float smear=wt.b; vec3 sc=vec3(.86,.77,.52)*(.8+.4*fbm(vRest*24.)); base=mix(base,sc,clamp(smear*smoothstep(.25,.7,fbm(vRest*15.)+smear*.35),0.,.8));
- float blood=clamp(wt.g+bl*.9,0.,1.5); if(blood>.015){ float bc=smoothstep(.05,.68,blood); vec3 bRim=mix(base*vec3(.78,.11,.09),vec3(.44,.018,.015),smoothstep(.03,.24,blood)); vec3 bDeep=vec3(.13,.0025,.0035); base=mix(base,mix(bRim,bDeep,bc),smoothstep(.018,.28,blood)); }
+ float smear=wt.b; if(smear>.004){ vec2 puv=vec2(vRest.x*.95,vRest.y*.68); vec3 ptS=texture2D(uPusT,puv).rgb; ptS*=ptS; float pm=smoothstep(.16,.72,dot(ptS,vec3(.3,.59,.11))*.85+smear*.55); base=mix(base,ptS*vec3(1.12,1.06,.92),clamp(smear*pm*1.12,0.,.88)); }
+ float blood=clamp(wt.g+bl*.9,0.,1.5); if(blood>.015){ vec2 buv=vec2(vRest.x*.85,vRest.y*.62); vec3 btS=texture2D(uBloodT,buv).rgb; btS*=btS; float bc=smoothstep(.04,.66,blood); vec3 bRim=mix(base*vec3(.78,.11,.09),btS*vec3(1.15,.55,.50),smoothstep(.02,.24,blood)); vec3 bDeep=btS*vec3(.48,.16,.15)+vec3(.04,.001,.0015); base=mix(base,mix(bRim,bDeep,bc),smoothstep(.018,.26,blood)); }
  base=mix(base,pc,op); 
  // couro cabeludo sob a touca
  float thb=atan(vRest.x,vRest.z+1.); float hb=smoothstep(.35,1.1,vRest.y-bandY(thb)+(vn(vRest*vec3(3.,1.,3.))-.5)*.5)*step(vRest.y,30.); float earz=smoothstep(7.6,8.1,abs(vRest.x)); hb*=1.-earz*(1.-smoothstep(3.5,4.5,vRest.y)); base=mix(base,uHairC*(.55+.7*vn(vec3(thb*90.,vRest.y*.6,1.))),hb*.96);
@@ -201,7 +201,7 @@ let FCOLOR = /*glsl*/`
 let FROUGH = /*glsl*/`
  float oil=uMoist*(.45+.75*pz)*(1.-hb); 
  float roughnessFactor=mix(.56,.44,pz)+(1.-cav)*.22-water*.16-red*.05; roughnessFactor=mix(roughnessFactor,.46,lipm); roughnessFactor=mix(roughnessFactor,.30,max(headM*(1.-plug*.4),smear*.7)); float bhK=clamp(bhW,0.,1.), bhRm=bhW>.01?bhR/bhW:.3; if(bhW>.01) roughnessFactor=mix(roughnessFactor,bhRm,bhK); roughnessFactor=mix(roughnessFactor,mix(mix(.38,.80,clay),.55,foam),op); roughnessFactor=mix(roughnessFactor,.55,hb); roughnessFactor=clamp(roughnessFactor,.11,1.);
- gFilm=clamp(oil*(.55+.6*fbm(vRest*3.1))+water*.95+smoothstep(.05,.4,blood)*.9+wetL*.6+headM*.45+lipm*.30*uMoist*2.5+gel*cov*1.1,0.,1.); if(bhW>.01) gFilm=mix(gFilm,bhF/bhW,bhK); gFilm*=1.-op*(1.-gel)*mix(.72,.97,clay)*(1.-fSp*.6*foam); gFilm=max(gFilm,foam*fSp*.75*smoothstep(.004,.04,th));
+ gFilm=clamp(oil*(.55+.6*fbm(vRest*3.1))+water*.95+smoothstep(.04,.35,blood)*.95+smoothstep(.05,.45,smear)*.72+wetL*.6+headM*.45+lipm*.30*uMoist*2.5+gel*cov*1.1,0.,1.); if(bhW>.01) gFilm=mix(gFilm,bhF/bhW,bhK); gFilm*=1.-op*(1.-gel)*mix(.72,.97,clay)*(1.-fSp*.6*foam); gFilm=max(gFilm,foam*fSp*.75*smoothstep(.004,.04,th));
  gFilmR=mix(.36,.10,clamp(water*1.2+smoothstep(.05,.4,blood)+gel*cov+wetL*.5+headM*.4,0.,1.)); if(bhW>.01) gFilmR=mix(gFilmR,clamp(bhRm*.65,.06,.45),bhK); gSSS=(1.-op*.45)*(1.-hb);
  gAO=mix(1.,vFA.y,.9); gAO*=mix(1.,.45+.55*cav,.35)*(1.-hole*.75);
 `;
@@ -240,8 +240,6 @@ if (LITE) {
   FCOLOR = sw(FCOLOR, 'if(foam>.1&&th>.004){', 'if(foam>.1&&th>.01){');
   FCOLOR = sw(FCOLOR, 'vec3 w0=bub(vRest*7.5+11.); float r0=w0.z, big0=smoothstep(.62,.7,vn(vRest*4.1+3.));', 'float big0=smoothstep(.62,.7,vn(vRest*4.1+3.)); vec3 w0=vec3(0.,0.,9.); if(big0>0.) w0=bub(vRest*7.5+11.); float r0=w0.z;');
   FCOLOR = sw(FCOLOR, 'vec2 pH=vec2(texture2D(uPaste,vSU+dUx).a-th,texture2D(uPaste,vSU+dUy).a-th)*.085;', 'vec2 pH=vec2(dFdx(th),dFdy(th))*.085;');
-  FCOLOR = sw(FCOLOR, 'float smear=wt.b; vec3 sc=vec3(.86,.77,.52)*(.8+.4*fbm(vRest*24.)); base=mix(base,sc,clamp(smear*smoothstep(.25,.7,fbm(vRest*15.)+smear*.35),0.,.8));',
-    'float smear=wt.b; if(smear>.004){ vec3 sc=vec3(.86,.77,.52)*(.8+.4*fbm(vRest*24.)); base=mix(base,sc,clamp(smear*smoothstep(.25,.7,fbm(vRest*15.)+smear*.35),0.,.8)); }');
   FCOLOR = sw(FCOLOR, "float hb=smoothstep(.35,1.1,vRest.y-bandY(thb)+(vn(vRest*vec3(3.,1.,3.))-.5)*.5)*step(vRest.y,30.);", "float hy=vRest.y-bandY(thb), hb=0.; if(hy>.1) hb=smoothstep(.35,1.1,hy+(vn(vRest*vec3(3.,1.,3.))-.5)*.5)*step(vRest.y,30.);");
   FCOLOR = sw(FCOLOR, 'base=mix(base,uHairC*(.55+.7*vn(vec3(thb*90.,vRest.y*.6,1.))),hb*.96);', 'if(hb>0.) base=mix(base,uHairC*(.55+.7*vn(vec3(thb*90.,vRest.y*.6,1.))),hb*.96);');
   // relevo de textura pela derivada de tela (4 leituras a menos)
