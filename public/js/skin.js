@@ -185,7 +185,7 @@ let FCOLOR = /*glsl*/`
  if(clay>.3) pc*=.93+.12*texture2D(uMicro,vRest.xy*.31).b;
  vec2 pH=vec2(texture2D(uPaste,vSU+dUx).a-th,texture2D(uPaste,vSU+dUy).a-th)*.085; 
  float smear=wt.b; vec3 sc=vec3(.86,.77,.52)*(.8+.4*fbm(vRest*24.)); base=mix(base,sc,clamp(smear*smoothstep(.25,.7,fbm(vRest*15.)+smear*.35),0.,.8));
- float blood=clamp(wt.g+bl*.9,0.,1.5); float bc=smoothstep(.04,.75,blood); base=mix(base,mix(base*vec3(.85,.16,.12),vec3(.23,.004,.006),bc),smoothstep(.02,.35,blood));
+ float blood=clamp(wt.g+bl*.9,0.,1.5); if(blood>.015){ float bc=smoothstep(.05,.68,blood); vec3 bRim=mix(base*vec3(.78,.11,.09),vec3(.44,.018,.015),smoothstep(.03,.24,blood)); vec3 bDeep=vec3(.13,.0025,.0035); base=mix(base,mix(bRim,bDeep,bc),smoothstep(.018,.28,blood)); }
  base=mix(base,pc,op); 
  // couro cabeludo sob a touca
  float thb=atan(vRest.x,vRest.z+1.); float hb=smoothstep(.35,1.1,vRest.y-bandY(thb)+(vn(vRest*vec3(3.,1.,3.))-.5)*.5)*step(vRest.y,30.); float earz=smoothstep(7.6,8.1,abs(vRest.x)); hb*=1.-earz*(1.-smoothstep(3.5,4.5,vRest.y)); base=mix(base,uHairC*(.55+.7*vn(vec3(thb*90.,vRest.y*.6,1.))),hb*.96);

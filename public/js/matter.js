@@ -8,10 +8,10 @@ const h1 = (x) => { const s = Math.sin(x * 127.1) * 43758.5453; return s - Math.
 export class Matter {
   constructor(group, H) { this.H = H; const g = this.g = new T.BufferGeometry(), n = POOL * VPS; this.pos = new Float32Array(n * 3); this.nor = new Float32Array(n * 3); this.col = new Float32Array(n * 3); const id = []; for (let s = 0; s < POOL; s++) for (let r = 0; r < NR + 1; r++) for (let k = 0; k < NS; k++) { const a = s * VPS + r * NS + k, b = s * VPS + r * NS + (k + 1) % NS; id.push(a, b, a + NS, b, b + NS, a + NS); }
     for (const [k, a] of [['position', this.pos], ['normal', this.nor], ['color', this.col]]) { const A = new T.BufferAttribute(a, 3); A.setUsage(T.DynamicDrawUsage); g.setAttribute(k, A); } g.setIndex(id); g.boundingSphere = new T.Sphere(new T.Vector3(), 60); this.off = { value: Array.from({ length: POOL }, () => new T.Vector3()), vps: VPS }; const m = new T.Mesh(g, makeSebum({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -900 }, this.off)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; group.add(m); this.free = [...Array(POOL).keys()]; this.S = [];
-    this.NB = 900; this.bits = new T.InstancedMesh(new T.SphereGeometry(1, 10, 7), makeSebum({ vertexColors: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -700 }), this.NB); this.water = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .02, transparent: true, opacity: .17, clearcoat: 1, clearcoatRoughness: .02, depthWrite: false, ior: 1.33 }), 300); this.blood = new T.InstancedMesh(new T.SphereGeometry(1, 18, 12), new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .13, clearcoat: 1, clearcoatRoughness: .04, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -500 }), 60);
+    this.NB = 900; this.bits = new T.InstancedMesh(new T.SphereGeometry(1, 10, 7), makeSebum({ vertexColors: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -700 }), this.NB); this.water = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .02, transparent: true, opacity: .17, clearcoat: 1, clearcoatRoughness: .02, depthWrite: false, ior: 1.33 }), 300); this.blood = new T.InstancedMesh(new T.SphereGeometry(1, 18, 12), new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .06, clearcoat: 1, clearcoatRoughness: .02, ior: 1.38, reflectivity: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -500 }), 60);
     // bolhas de espuma: película fina com reflexo e borda iridescente
     const bm = new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 n,p;void main(){vec4 m=modelViewMatrix*instanceMatrix*vec4(position,1.);n=normalize(mat3(modelViewMatrix)*mat3(instanceMatrix)*normal);p=m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 n,p;void main(){vec3 N=normalize(n),V=-normalize(p);float f=1.-abs(dot(N,V));float r=pow(f,2.6);vec3 ir=.5+.5*cos(6.2831*(vec3(0.,.33,.67)+f*1.7));vec3 L=normalize(vec3(-.42,.62,.66));vec3 h=normalize(L+V);float s=pow(max(dot(N,h),0.),260.)*2.4+pow(max(dot(-N*vec3(1.,1.,-1.),h),0.),90.)*.5;vec2 w=N.xy-vec2(-.42,.46);float win=smoothstep(.13,.09,abs(w.x+w.y*.2))*smoothstep(.17,.12,abs(w.y));gl_FragColor=vec4(mix(vec3(1.),ir,.35)*(.85*r+.35)+s+win*1.1,clamp(.07+r*.95+s+win*.7,0.,.97));}' }); this.foam = new T.InstancedMesh(new T.SphereGeometry(1, 20, 14), bm, 360); this.foam.renderOrder = 4;
-    for (const x of [this.bits, this.water, this.blood, this.foam]) { x.frustumCulled = false; x.count = 0; group.add(x); } this.bits.setColorAt(0, new T.Color()); this.blood.setColorAt(0, new T.Color()); this.cB = new T.Color(.07, .001, .002); this.bits.castShadow = true; this.B = []; this.W = []; this.D = []; this.F = []; this.J = []; this.o = new T.Object3D(); }
+    for (const x of [this.bits, this.water, this.blood, this.foam]) { x.frustumCulled = false; x.count = 0; group.add(x); } this.bits.setColorAt(0, new T.Color()); this.blood.setColorAt(0, new T.Color()); this.cB = new T.Color(.21, .004, .006); this.cB2 = new T.Color(.12, .002, .003); this.bits.castShadow = true; this.B = []; this.W = []; this.D = []; this.F = []; this.J = []; this.o = new T.Object3D(); }
   reset() { this.S.forEach(s => this.zero(s)); this.S = []; this.free = [...Array(POOL).keys()]; this.B = []; this.W = []; this.D = []; this.F = []; this.J = []; this.range(); }
   strand(l, o = {}) { if (!this.free.length) { let i = this.S.findIndex(s => s.st == 'rest' && !s.fade); if (i < 0) i = this.S.findIndex(s => s.st == 'free'); if (i < 0) i = 0; this.conv?.(this.S[i]); this.kill(this.S[i]); } const slot = this.free.pop(), n = l.n, t = new T.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).cross(n).normalize(), max = o.len ?? l.len, th = o.th ?? l.th; const s = { slot, l, len: 0, q: 0, max, th, n: n.clone(), t, b: new T.Vector3().crossVectors(n, t), base: l.p.clone().addScaledVector(n, -.01), P: [], st: 'grow', age: 0, seed: l.seed * 100 + Math.random() * 50, amt: 1, type: l.type, mode: o.mode || l.mode, bloody: 0, vid: this.H.nearest(l.p), wait: o.wait || null };
     s.rate = o.rate ?? (l.burst ? 3.2 : l.type == 3 ? rnd(.26, .46) : l.type == 7 ? rnd(.22, .38) : l.type < 3 ? rnd(.24, .44) : rnd(.18, .34)); s.ln = rnd(.22, .55); s.lump = s.mode == 'amassado' ? .62 : l.type == 3 ? .42 : l.type < 3 ? .3 : .14; s.flat = s.mode == 'amassado' ? .72 : s.mode == 'espiral' ? .9 : 1; s.bend = { reto: .66, amassado: .82, espiral: .70, dobra: .16, partes: .5 }[s.mode] ?? .35; s.seg = Math.max(.010, max / (NR - 2)); if (l.type == 8) { s.ball = 1; s.th = l.th * 1.25; s.seg = s.th * 2 / (NR - 1); s.max = s.th * 2; s.rate = .16; } s.P.push({ p: s.base.clone(), q: s.base.clone(), k: 0 }); this.S.push(s); return s; }
@@ -90,8 +90,8 @@ export class Matter {
     this.D.forEach((d, i) => {
       d.age = (d.age || 0) + dt;
       if (!d.run) {
-        d.r += (d.R - d.r) * Math.min(1, dt * 1.8);
-        if (d.r > d.R * .93 && d.R > .062) d.run = 1;
+        d.r += (d.R - d.r) * Math.min(1, dt * (d.pus ? 2.4 : 1.8));
+        if (d.r > d.R * .90 && d.R > (d.pus ? .032 : .055)) d.run = 1;
         else if (d.age > 3.5) d.r -= dt * .014;
       } else if (d.left > 0) {
         v0.copy(ctx.down).addScaledVector(d.n, -ctx.down.dot(d.n));
@@ -100,26 +100,27 @@ export class Matter {
           v0.divideScalar(sl);
           // leve desvio lateral apenas no plano tangente da pele
           v2.crossVectors(d.n, v0).normalize();
-          const drift = (nz(d.p.y * 6 + 40 * d.R) - .5) * .22;
+          const drift = (nz(d.p.y * 6 + 40 * d.R) - .5) * (d.pus ? .28 : .20);
           v0.addScaledVector(v2, drift).normalize();
-          d.dir.lerp(v0, Math.min(1, dt * 8)).normalize();
+          d.dir.lerp(v0, Math.min(1, dt * (d.pus ? 6.5 : 8.5))).normalize();
           const kLeft = Math.max(0, d.left / Math.max(.001, d.left0));
-          const sp = (.18 + .55 * Math.pow(sl, 1.25)) * (.45 + .55 * Math.min(1, d.r / .08)) * (.35 + .65 * kLeft);
+          const visc = d.pus ? .76 : 1.0;
+          const sp = (.16 + .52 * Math.pow(sl, 1.2)) * visc * (.42 + .58 * Math.min(1, d.r / .08)) * (.30 + .70 * kLeft);
           v1.copy(d.p);
           d.p.addScaledVector(d.dir, sp * dt);
           H.snap(d.p, d.n);
           const step = v1.distanceTo(d.p);
           d.left -= step;
           // encolhe conforme escorre e seca
-          d.r = Math.max(0, d.r - dt * (.012 + .018 * (1 - kLeft)));
-          if (step > .003) ctx.trail(v1, d.p, d.n, Math.max(.012, d.r * .78), d.pus, d.foam);
+          d.r = Math.max(0, d.r - dt * (d.pus ? .008 + .012 * (1 - kLeft) : .010 + .016 * (1 - kLeft)));
+          if (step > .0025) ctx.trail(v1, d.p, d.n, Math.max(.013, d.r * (d.pus ? .95 : .88)), d.pus, d.foam);
         } else {
           d.left = 0;
         }
         if (d.left <= 0) { d.left = 0; d.vid = H.nearest(d.p); }
       } else {
         // parada/secando: a bolinha diminui suavemente até sumir
-        d.r -= dt * .018;
+        d.r -= dt * (d.pus ? .012 : .016);
       }
       if (d.fade) d.r -= dt * .35;
       o.position.copy(d.p).add(ctx.off(d.vid, d.p, d.n, v0));
@@ -132,10 +133,11 @@ export class Matter {
       const rm = o.matrix; rm.makeBasis(v1, v2, d.n);
       o.quaternion.setFromRotationMatrix(rm);
       const r = Math.max(0, d.r);
-      o.scale.set(r, r * (d.run ? 1.28 : 1), r * .44);
+      o.scale.set(r * (d.run ? .92 : 1), r * (d.run ? (d.pus ? 1.38 : 1.48) : 1.04), r * (d.pus ? .50 : .46));
       o.updateMatrix();
       this.blood.setMatrixAt(i, o.matrix);
-      this.blood.setColorAt(i, d.pus || this.cB);
+      if (d.pus) this.blood.setColorAt(i, d.pus);
+      else { const ageK = Math.min(1, d.age * .08 + (d.left <= 0 ? .25 : 0)); this.cT ||= new T.Color(); this.cT.copy(this.cB).lerp(this.cB2, ageK); this.blood.setColorAt(i, this.cT); }
     });
     this.blood.instanceColor.needsUpdate = true;
     this.D = this.D.filter(d => d.r > .004);
