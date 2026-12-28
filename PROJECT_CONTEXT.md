@@ -59,4 +59,4 @@ O estouro de pus usa um jato branco projetado do poro até a lente em 85 ms e um
 Na qualidade Baixa, menuIdle() em main.js pausa o desenho 3D no menu após a transição. Para prévia USB, servir dist/ diretamente na raiz.
 
 ### Trilha e aspirador facial
-Em public/js/audio.js, mr.mp3 e quiet-2.mp3 (Quiet Simulation (1).mp3) alternam após o primeiro gesto, com entrada suave e pausa em segundo plano. Em public/js/main.js, Música começa em 8% e tem controle próprio. O aspirador usa motor senoidal e ar filtrado. O efeito úmido toca apenas ao coletar material.
+Em public/js/audio.js, mr.mp3 e quiet-2.mp3 (Quiet Simulation (1).mp3) alternam após o primeiro gesto, com entrada suave e pausa em segundo plano. Em public/js/main.js, Música começa em 16% (migração `cfg.v4`) e tem controle próprio. A lupa circular (`#lens`, `#b-lens`, passe `lensCam`) foi removida da interface e do render. O aspirador usa motor senoidal e ar filtrado. O efeito úmido toca apenas ao coletar material.

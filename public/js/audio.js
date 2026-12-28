@@ -1,7 +1,7 @@
 // Áudio ASMR sintetizado em tempo real: cada interação gera grãos próprios, nunca o mesmo som duas vezes.
 const R = (a, b) => a + Math.random() * (b - a);
 export class Sfx {
-  constructor() { this.on = false; this.vol = .9; this.musicVolume = .08; }
+  constructor() { this.on = false; this.vol = .9; this.musicVolume = .16; }
   start() { if (this.on) { this.c.resume?.(); this.playMusic(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.c = new C({ latencyHint: 'interactive' }); this.on = true;
     const mk = (f) => { const b = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = b.getChannelData(0); f(d); return b; };
     this.white = mk(d => { for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }); this.pink = mk(d => { let a = 0, b = 0, e = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; a = .997 * a + w * .029591; b = .985 * b + w * .032534; e = .95 * e + w * .048056; d[i] = (a + b + e + w * .05) * 2.2; } }); this.brown = mk(d => { let a = 0; for (let i = 0; i < d.length; i++) { a = (a + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = a * 3.4; } });
