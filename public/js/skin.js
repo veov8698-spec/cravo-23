@@ -1,5 +1,6 @@
 // Materiais: pele (SSS + poros + imperfeições + umidade + pastas), pelos, touca, tecidos e material extraído.
 import * as T from '../three.module.min.js';
+import { cachedSkin, surfaceCache } from './surface.js';
 import { BOOT } from './device.js';
 
 const LITE = BOOT.lite;
@@ -71,7 +72,7 @@ const PRESS = /*glsl*/`
 uniform vec4 uPress; uniform vec4 uPressV; uniform float uPressK; // pos,raio | arrasto xyz, profundidade (negativa = sucção)
 float pressH(float x){ float r=uPress.w; float d=x/r; if(uPressK>.5) return -uPressV.w*(exp(-pow((d-1.)/.42,2.))-.62*exp(-d*d*3.2)-.16*exp(-pow((d-2.1)/.6,2.))); return -uPressV.w*(exp(-d*d*1.4)-.42*exp(-pow((d-1.75)/.62,2.))); }
 `;
-const VDEF = MORPH + LES + PRESS + /*glsl*/`
+let VDEF = MORPH + LES + PRESS + /*glsl*/`
 uniform sampler2D uPaste; uniform vec3 uHead; uniform vec3 uPiv; // yaw,pitch,roll
 attribute vec3 aEye; attribute vec3 aFA; varying vec3 vRest; varying vec3 vRN; varying vec2 vSU; varying vec3 vFA;
 mat3 rX(float a){float c=cos(a),s=sin(a);return mat3(1,0,0,0,c,s,0,-s,c);} mat3 rY(float a){float c=cos(a),s=sin(a);return mat3(c,0,-s,0,1,0,s,0,c);} mat3 rZ(float a){float c=cos(a),s=sin(a);return mat3(c,s,0,-s,c,0,0,0,1);}
@@ -251,6 +252,20 @@ if (LITE) {
 
 // ---------- lite 2 (baixa): sem MeshPhysical nem PMREM. Luzes e sombra do three + iluminação própria ----------
 const LEAN = LITE > 1;
+if (BOOT.mobile) {
+  // A grade é preenchida sem lacunas. Só pode haver uma segunda camada se a primeira encheu.
+  VDEF = 'uniform float uPaintOn;\n' + sw(VDEF,
+    'for(int l=0;l<2;l++){ uvec4 g=texelFetch(uGrid,ivec2(c.x+l*256,c.y),0);',
+    'uvec4 g=texelFetch(uGrid,c,0); for(int l=0;l<2;l++){ if(l==1){ if(g.w==0u) break; g=texelFetch(uGrid,c+ivec2(256,0),0); } if(g.x==0u) break;');
+  VDEF = sw(VDEF, 'vec4 ps=textureLod(uPaste,uv,0.); h+=ps.a*.085;', 'if(uPaintOn>.5) h+=textureLod(uPaste,uv,0.).a*.085;');
+  if (!LEAN) {
+    FCOM = 'uniform float uPaintOn;\n' + FCOM;
+    FCOLOR = sw(FCOLOR, 'for(int l=0;l<2;l++){ uvec4 g=texelFetch(uGrid,ivec2(cc.x+l*256,cc.y),0);',
+      'uvec4 g=texelFetch(uGrid,cc,0); for(int l=0;l<2;l++){ if(l==1){ if(g.w==0u) break; g=texelFetch(uGrid,cc+ivec2(256,0),0); } if(g.x==0u) break;');
+    FCOLOR = sw(FCOLOR, 'vec4 ps=texture2D(uPaste,vSU)*step(.5,face); vec4 wt=texture2D(uWet,vSU)*step(.5,face);',
+      'vec4 ps=vec4(0.),wt=vec4(0.); if(uPaintOn>.5){ ps=texture2D(uPaste,vSU)*step(.5,face); wt=texture2D(uWet,vSU)*step(.5,face); }');
+  }
+}
 // ambiente como 9 coeficientes SH (preenchidos em scene.js a partir do mesmo estúdio do PMREM)
 export const uSH = { value: Array.from({ length: 9 }, () => new T.Vector3()) };
 export const uEnvI = { value: .56 }, uPaintOn = { value: 0 };
@@ -342,10 +357,19 @@ function leanSkin(U) {
   return m;
 }
 
-export function makeSkin(U) {
-  const m = LEAN ? leanSkin(U) : fullSkin(U);
+export function makeSkin(U, lights) {
+  if (BOOT.mobile) U.uPaintOn = uPaintOn;
+  const cache = LEAN && BOOT.mobile && lights ? surfaceCache(U, FCOM, FCOLOR, uNz, uSH, lights) : null;
+  const m = cache ? cachedSkin(U,cache,VDEF,FCOM,FCOLOR,uNz,false) : LEAN ? leanSkin(U) : fullSkin(U);
   const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); d.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VDEF).replace('#include <begin_vertex>', 'vec3 dn=normal; vec3 transformed=position; deform(transformed,dn);'); };
-  return { m, d };
+  if (cache) {
+    const dry = cachedSkin(U,cache,VDEF,FCOM,FCOLOR,uNz,true);
+    cache.prepare = (r, skin) => {
+      cache.update(r);
+      skin.material = !uPaintOn.value && U.uArOn.value <= .01 ? dry : m;
+    };
+  }
+  return { m, d, cache };
 }
 
 function fullSkin(U) {

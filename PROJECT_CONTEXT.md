@@ -43,8 +43,20 @@
    - `Liquid` grava fluxo vertical no canal `.b`; `stepSplat()` faz wobble elástico no impacto, deformação/sag gravitacional contínuo e gotas pulsantes que arrastam a textura de pus para baixo com micro-relevo normal e veias de sangue.
    - `exude()` + `matter.js`: pus e sangue mais brilhantes/realistas, escorrendo e deformando suavemente no relevo da pele até secar.
 
+10. **Desempenho Android (27/12/2026)** — `BOOT.mobile` ativa caixas de interseção por blocos na malha, buffer compartilhado da boca, envios parciais de instâncias e 35 ícones padrão em `assets/tools-mobile.png`. No perfil Baixa, `surface.js` guarda cor, relevo e parâmetros em UV e atualiza os triângulos atingidos por `les.write`. Manter os trechos GLSL usados pelo cache ao editar `skin.js`. No RMX3890 (Adreno 610, Chrome, 449 lesões, 297×558), extração de teste de 3,30 para 29,30 FPS. Ultra com capturas idênticas em dois zooms no PC. Resultados e limites em [[Perfis_GPU_e_60fps_Mobile]].
+
 ## 4. Regras Fixas do Projeto
 - **Responder sempre em Português (Brasil).**
 - **Nunca degradar o perfil `ultra` (PC).** Toda otimização mobile fica atrás de flags `BOOT` / `Q` em `device.js`.
 - **Sempre manter `public/` e `dist/` sincronizados** e rodar `node --check` em todos os JS editados antes de fazer push/deploy.
 - **Usar modo enxuto (`tokenleak`)**: localizar linhas antes de ler, editar cirurgicamente, atualizar este `PROJECT_CONTEXT.md` ao concluir novas mudanças.
+
+## Controles de toque e acabamento
+
+O indicador sobre o cabo tem botões separados para mover e pressionar. O perfil Baixa suaviza a sombra na pele usando a amostra já calculada. Os efeitos procedurais de contato, metal, extração e respingos foram ajustados em audio.js. A interface reaproveita as 35 miniaturas padrão.
+O perfil Baixa usa a oclusão e a iluminação da pele no lugar das sombras projetadas. Média e Alta antecipam a atualização do mapa quando o rosto gira.
+O estouro de pus usa um jato branco projetado do poro até a lente em 85 ms e um som de pressão sincronizado. audio.js reduz a sobreposição, a compressão de volume e a repetição de comandos de áudio nos loops.
+Na qualidade Baixa, menuIdle() em main.js pausa o desenho 3D no menu após a transição. Para prévia USB, servir dist/ diretamente na raiz.
+
+### Trilha e aspirador facial
+Em public/js/audio.js, mr.mp3 e quiet-2.mp3 (Quiet Simulation (1).mp3) alternam após o primeiro gesto, com entrada suave e pausa em segundo plano. Em public/js/main.js, Música começa em 8% e tem controle próprio. O aspirador usa motor senoidal e ar filtrado. O efeito úmido toca apenas ao coletar material.

@@ -105,12 +105,29 @@ export class HeadModel {
     g.setAttribute('aEye', new T.BufferAttribute(eyeF, 3)); const fa = new Float32Array(this.nf * 3); for (let i = 0; i < this.nf; i++) { fa[3 * i] = this.face[i]; fa[3 * i + 1] = this.ao[i]; fa[3 * i + 2] = this.lod[i]; } g.setAttribute('aFA', new T.BufferAttribute(fa, 3));
     g.setIndex(new T.BufferAttribute(BOOT.lite ? new Uint32Array(this.idx2.length) : this.idx2, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, -2, 0), 26);
     const g1 = new T.BufferGeometry(); for (const n of ['position', 'normal', 'uv', 'aEye', 'aFA']) g1.setAttribute(n, g.getAttribute(n)); g1.setIndex(new T.BufferAttribute(BOOT.lite ? (this.idxS ||= Uint32Array.from(tris(this.poly, 0, QSK))) : this.idx1, 1)); g1.boundingSphere = g.boundingSphere;
-    this.P0 = P0; this.P = P; this.N = N; this.eyeF = eyeF; this.k = k; this.ng = this.fg = null; this.table(); this.smoothTable(); if (BOOT.lite) this.refine(g, []);
+    this.P0 = P0; this.P = P; this.N = N; this.eyeF = eyeF; this.k = k; this.ng = this.fg = this.rayBoxes = null; this.table(); this.smoothTable();
     // dentes, gengiva e olhos (malha base)
     const part = (q0, q1, col) => { const idx = tris(this.poly, q0, q1), G = new T.BufferGeometry(), pos = P0.slice(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setIndex(idx); G.setAttribute('normal', new T.BufferAttribute(normals(pos, idx, NV), 3)); G.boundingSphere = g.boundingSphere; return G; };
     const eyes = [[21496, 23094, 21451, 22221], [23094, 24692, 23021, 23791]].map(([a, b, v0, v1]) => { const G = part(a, b); const c = new T.Vector3(); let mn = [9, 9, 9], mx = [-99, -99, -99]; for (let i = v0; i < v1; i++) for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], P0[3 * i + j]); mx[j] = Math.max(mx[j], P0[3 * i + j]); }
       c.set((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mx[2] - (mx[0] - mn[0]) / 2 - .02); G.translate(-c.x, -c.y, -c.z); return { G, c, r: (mx[0] - mn[0]) / 2 }; });
-    return { g, g1, teeth: part(17006, 21496), gums: part(14034, 17006), eyes };
+    const teeth = part(17006, 21496), gums = part(14034, 17006);
+    if (BOOT.mobile) {
+      // Mesma deformação, índices e normais próprios. Só os vértices da boca vão à GPU.
+      const attr = teeth.attributes.position;
+      gums.setAttribute('position', attr);
+      attr.setUsage(T.DynamicDrawUsage);
+      let first = NV, last = 0;
+      for (const mesh of [teeth, gums]) for (const i of mesh.index.array) { first = Math.min(first, i); last = Math.max(last, i); }
+      this.mouth = { first: first * 3, base: P0.subarray(first * 3, (last + 1) * 3), low: {} };
+      for (const name of this.names) {
+        const [ix, dv] = this.low[name], indices = [], delta = [];
+        for (let i = 0; i < ix.length; i++) if (ix[i] >= first && ix[i] <= last) {
+          indices.push(ix[i]); delta.push(dv[3*i], dv[3*i+1], dv[3*i+2]);
+        }
+        this.mouth.low[name] = [indices, delta];
+      }
+    }
+    return { g, g1, teeth, gums, eyes };
   }
   // tabela cilíndrica r(θ,y): usada por gotas, touca e resíduos
   table() {
@@ -161,6 +178,17 @@ export class HeadModel {
   }
   radius(th, y) { const W = this.tw, H = this.th; let u = (th / Math.PI * .5 + .5) * W - .5, v = Math.min(H - 1.01, Math.max(0, (y - this.y0) / (this.y1 - this.y0) * H - .5)); const x = Math.floor(u), yy = Math.floor(v), fx = u - x, fy = v - yy, g = (i, j) => this.rt[j * W + ((i % W) + W) % W]; return (g(x, yy) * (1 - fx) + g(x + 1, yy) * fx) * (1 - fy) + (g(x, yy + 1) * (1 - fx) + g(x + 1, yy + 1) * fx) * fy; }
   snap(p, n) { // projeta ponto na superfície; devolve normal
+    if (BOOT.mobile) {
+      const t = Math.atan2(p.x, p.z + 1), y = p.y, r = this.radius(t, y), s = Math.sin(t), c = Math.cos(t);
+      p.x = s * r; p.z = c * r - 1;
+      if (!n) return p;
+      const a = this.radius(t + .03, y), b = this.radius(t - .03, y);
+      const u = this.radius(t, y + .22), d = this.radius(t, y - .22);
+      const ux = Math.sin(t + .03) * a - Math.sin(t - .03) * b, uz = (Math.cos(t + .03) * a - 1) - (Math.cos(t - .03) * b - 1);
+      const vx = s * u - s * d, vy = (y + .22) - (y - .22), vz = (c * u - 1) - (c * d - 1);
+      n.set(-uz * vy, uz * vx - ux * vz, ux * vy).normalize();
+      return p;
+    }
     const th = Math.atan2(p.x, p.z + 1), r = this.radius(th, p.y), e = .03, q = (t, y) => { const R = this.radius(t, y); return [Math.sin(t) * R, y, Math.cos(t) * R - 1]; };
     const a = q(th + e, p.y), b = q(th - e, p.y), c = q(th, p.y + .22), d = q(th, p.y - .22); p.x = Math.sin(th) * r; p.z = Math.cos(th) * r - 1;
     if (n) { const ux = a[0] - b[0], uy = a[1] - b[1], uz = a[2] - b[2], vx = c[0] - d[0], vy = c[1] - d[1], vz = c[2] - d[2]; n.set(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx).normalize(); } return p;
@@ -172,11 +200,39 @@ export class HeadModel {
   locate(u, v) { const B = this.ub, c = this.uc[Math.min(B - 1, Math.max(0, Math.floor(v * B))) * B + Math.min(B - 1, Math.max(0, Math.floor(u * B)))], id = this.idx1, q = this.uv; if (!c) return null;
     for (const i of c) { const a = id[i] * 2, b = id[i + 1] * 2, d = id[i + 2] * 2, x1 = q[b] - q[a], y1 = q[b + 1] - q[a + 1], x2 = q[d] - q[a], y2 = q[d + 1] - q[a + 1], D = x1 * y2 - y1 * x2; if (Math.abs(D) < 1e-14) continue; const w1 = ((u - q[a]) * y2 - (v - q[a + 1]) * x2) / D, w2 = (x1 * (v - q[a + 1]) - y1 * (u - q[a])) / D; if (w1 >= -1e-4 && w2 >= -1e-4 && w1 + w2 <= 1.0001) return [id[i], id[i + 1], id[i + 2], 1 - w1 - w2, w1, w2]; } return null; }
   at(l, A, out, o = 0) { for (let k = 0; k < 3; k++) out[o + k] = A[3 * l[0] + k] * l[3] + A[3 * l[1] + k] * l[4] + A[3 * l[2] + k] * l[5]; return out; }
+  // Blocos na ordem original: empates em arestas mantêm o mesmo triângulo e UV.
+  buildRayBoxes() {
+    const id = this.idx0, p = this.P, stride = 3 * 24;
+    const boxes = new Float64Array(Math.ceil(id.length / stride) * 6);
+    for (let start = 0, j = 0; start < id.length; start += stride, j += 6) {
+      const end = Math.min(start + stride, id.length);
+      for (let a = 0; a < 3; a++) {
+        let lo = Infinity, hi = -Infinity;
+        for (let i = start; i < end; i++) {
+          const v = p[id[i] * 3 + a]; lo = Math.min(lo, v); hi = Math.max(hi, v);
+        }
+        boxes[j + a] = lo - 1e-6; boxes[j + a + 3] = hi + 1e-6;
+      }
+    }
+    this.rayBoxes = { boxes, stride };
+  }
   raycast(ox, oy, oz, dx, dy, dz) { // malha base com posições suavizadas
     const P = this.P, id = this.idx0; let best = 1e9, bi = -1, bu = 0, bv = 0;
-    for (let i = 0; i < id.length; i += 3) { const a = id[i] * 3, b = id[i + 1] * 3, c = id[i + 2] * 3, ax = P[a], ay = P[a + 1], az = P[a + 2], e1x = P[b] - ax, e1y = P[b + 1] - ay, e1z = P[b + 2] - az, e2x = P[c] - ax, e2y = P[c + 1] - ay, e2z = P[c + 2] - az;
+    const boxes = this.rayBoxes?.boxes, stride = this.rayBoxes?.stride || id.length;
+    const rx = 1 / dx, ry = 1 / dy, rz = 1 / dz;
+    for (let start = 0, j = 0; start < id.length; start += stride, j += 6) {
+      if (boxes) {
+        const x0 = (boxes[j] - ox) * rx, x1 = (boxes[j+3] - ox) * rx;
+        const y0 = (boxes[j+1] - oy) * ry, y1 = (boxes[j+4] - oy) * ry;
+        const z0 = (boxes[j+2] - oz) * rz, z1 = (boxes[j+5] - oz) * rz;
+        if (Math.max(0, Math.min(x0,x1), Math.min(y0,y1), Math.min(z0,z1)) >
+            Math.min(best, Math.max(x0,x1), Math.max(y0,y1), Math.max(z0,z1))) continue;
+      }
+      const end = Math.min(start + stride, id.length);
+      for (let i = start; i < end; i += 3) { const a = id[i] * 3, b = id[i + 1] * 3, c = id[i + 2] * 3, ax = P[a], ay = P[a + 1], az = P[a + 2], e1x = P[b] - ax, e1y = P[b + 1] - ay, e1z = P[b + 2] - az, e2x = P[c] - ax, e2y = P[c + 1] - ay, e2z = P[c + 2] - az;
       const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x, det = e1x * px + e1y * py + e1z * pz; if (det < 1e-9) continue; const tx = ox - ax, ty = oy - ay, tz = oz - az, u = tx * px + ty * py + tz * pz; if (u < 0 || u > det) continue;
       const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x, v = dx * qx + dy * qy + dz * qz; if (v < 0 || u + v > det) continue; const t = (e2x * qx + e2y * qy + e2z * qz) / det; if (t > 0 && t < best) { best = t; bi = i; bu = u / det; bv = v / det; } }
+    }
     if (bi < 0) return null; const l = [id[bi], id[bi + 1], id[bi + 2], 1 - bu - bv, bu, bv], p = this.at(l, this.P, [0, 0, 0]), n = this.at(l, this.N, [0, 0, 0]), uv = [0, 0]; for (let k = 0; k < 2; k++) uv[k] = this.uv[2 * l[0] + k] * l[3] + this.uv[2 * l[1] + k] * l[4] + this.uv[2 * l[2] + k] * l[5];
     return { t: best, p: new T.Vector3(...p), n: new T.Vector3(...n).normalize(), uv };
   }

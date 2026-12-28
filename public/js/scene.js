@@ -123,7 +123,7 @@ export class Post { constructor(r) { this.r = r; this.cam = new T.Camera(); this
          float swirl=n2(tu*3.2+vec2(0.,fl*.6));float dens=clamp(t*1.55+(pl-.42)*.55+(swirl-.45)*.30,0.,1.);
          vec3 R1=tmap(texture2D(c,u-n.xy*(.038+.055*men)).rgb);vec3 R2=tmap(texture2D(c,u-n.xy*.055+px*vec2(7.,3.)).rgb);vec3 bk=mix(R1,R2,.5);
          vec3 thin=bk*vec3(1.0,.955,.80)+vec3(.04,.036,.018);
-         vec3 milk=pt*vec3(1.03,.99,.89);milk=mix(milk,milk*vec3(.96,.84,.54),smoothstep(.52,.88,swirl)*.38);
+         vec3 milk=mix(vec3(.78,.76,.71),vec3(1.,.99,.96),clamp(pl*.85+swirl*.15,0.,1.));
          if(bl>.01){vec3 bt=texture2D(bldT,tu*1.12+vec2(.19,fl*.45)).rgb;float bv=smoothstep(.22,.68,n2(tu*4.5+vec2(3.,fl*1.2))+bl*.35);milk=mix(milk,bt*vec3(1.05,.88,.86),clamp(bl*bv*1.15,0.,.92));}
          vec3 L=normalize(vec3(-.45,.72,.62));float d=clamp(dot(n,L)*.5+.5,0.,1.);float back=clamp(dot(n.xy,vec2(.35,-.9)),0.,1.);milk*=.64+.46*d;milk+=vec3(.16,.13,.07)*back*(1.-dens*.55);
          vec3 k=mix(thin,milk,smoothstep(.02,.58,dens)*.97);k*=1.-.36*men*smoothstep(.0,.9,-n.y*1.45+.25);

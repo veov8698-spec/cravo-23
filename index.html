@@ -23,13 +23,14 @@
 #b-lens{margin-top:10px}#cats button svg{flex:none}
 #stat{display:flex;gap:8px;align-items:center}#b-wipe{padding:9px 16px}#stat>span{padding:5px 12px;border-radius:9px}#vac{display:flex;gap:4px;padding:4px;border-radius:11px;align-items:center;color:var(--mut)}#vac b{font-weight:500;padding:0 5px 0 8px}#vac button{min-width:34px;height:32px;border-radius:7px;padding:0 9px}#vac button[aria-pressed=true]{background:var(--ac);color:#0d2a35}
 #ring{--s:62px;position:fixed;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);pointer-events:none;opacity:0;transition:opacity .15s;--f:0;--c:#fff}#ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--f)*1turn),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 4.500px),#000 calc(100% - 3.500px));mask:radial-gradient(closest-side,#0000 calc(100% - 4.500px),#000 calc(100% - 3.500px))}#ring[data-z=g]{--c:var(--ok)}#ring[data-z=x]{--c:var(--bad)}
-#tgrip{position:fixed;left:0;top:0;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-999px,-999px) scale(.8);transition:opacity .22s,transform .16s cubic-bezier(.2,1.4,.4,1);z-index:2;display:grid;place-items:center}
-#tgrip::before{content:"";position:absolute;inset:0;border-radius:50%;border:2.5px solid rgba(111,211,245,.88);background:radial-gradient(circle,rgba(111,211,245,.20) 0%,rgba(111,211,245,.04) 60%,transparent 100%);box-shadow:0 0 18px rgba(111,211,245,.38),inset 0 0 12px rgba(255,255,255,.22);animation:tpu 2.1s infinite ease-in-out}
-#tgrip::after{content:"";position:absolute;inset:12px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.72);animation:trot 7s linear infinite}
-#tgrip svg{position:relative;width:22px;height:22px;stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 1px 4px rgba(0,0,0,.45))}
-#tgrip.on{opacity:1;transform:translate(var(--gx,-999px),var(--gy,-999px)) scale(1)}
-#tgrip.drag::before{inset:-4px;border-color:#7fe08a;background:radial-gradient(circle,rgba(127,224,138,.28) 0%,rgba(127,224,138,.06) 65%,transparent 100%);box-shadow:0 0 24px rgba(127,224,138,.55),inset 0 0 14px rgba(255,255,255,.32);animation:none}
-#tgrip.drag::after{border-color:#fff;animation-duration:2.5s}
+#tgrip{position:fixed;left:0;top:0;display:flex;gap:6px;transform:translate(var(--gx,-999px),var(--gy,-999px)) translate(-50%,-50%);z-index:8;pointer-events:none;visibility:hidden}
+#tgrip.on{visibility:visible}
+#tgrip button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:1px solid #b9e3f5;background:#203845;color:white;pointer-events:auto;touch-action:none;padding:0;box-shadow:0 2px 6px #0005}
+#tgrip button[data-tool-gesture="press"]{background:#225845;border-color:#b0e8cb}
+#tgrip button:active,#tgrip button[aria-pressed="true"]{background:#102a36;border-color:white;box-shadow:0 0 0 2px #fff7}
+#tgrip button:focus-visible{outline:2px solid white;outline-offset:2px}
+#tgrip svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.touch .tool{touch-action:manipulation}
 @keyframes tpu{0%,100%{transform:scale(.95);opacity:.82}50%{transform:scale(1.07);opacity:1}}
 @keyframes trot{to{transform:rotate(360deg)}}
 body{--g:rgba(255,255,255,.92)}.grip{position:fixed;left:-23px;top:-23px;width:46px;height:46px;padding:0;border-radius:50%;opacity:0;pointer-events:none;transition:opacity .3s;cursor:grab;touch-action:none;display:grid;place-items:center}.grip::before{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(30,40,46,.42);border:2px solid var(--g);box-shadow:0 0 0 0 rgba(255,255,255,.5),0 3px 10px rgba(0,0,0,.35);animation:pu 2.8s infinite}.grip svg{position:relative;width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.grip.on{opacity:.85;pointer-events:auto}.grip.on:hover,.grab .grip.on{opacity:1}.grip:hover::before{background:rgba(111,211,245,.55)}.grab .grip{cursor:grabbing}@keyframes pu{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45),0 3px 10px rgba(0,0,0,.35)}70%,100%{box-shadow:0 0 0 13px rgba(255,255,255,0),0 3px 10px rgba(0,0,0,.35)}}
@@ -112,7 +113,10 @@ body:not(.cria) #b-set,body:not(.cria) .cri{display:none!important}
 #gl,.grip,#dock{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 </style></head><body class="menu boot">
 <canvas id="gl" aria-label="Rosto em 3D"></canvas>
-<div id="ring"></div><div id="tgrip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></div>
+<div id="ring"></div><div id="tgrip" role="group" aria-label="Controle da ferramenta">
+<button type="button" data-tool-gesture="move" aria-label="Arraste para mover a ferramenta" title="Mover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+<button type="button" data-tool-gesture="press" aria-label="Segure para pressionar a pele" aria-pressed="false" title="Pressionar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 19q2-2 4 0t4 0 4 0 4 0"/></svg></button>
+</div>
 <button class="grip" id="g-top" aria-label="Segure para inclinar a cabeça pelo topo"><svg viewBox="0 0 24 24"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg></button>
 <button class="grip" id="g-chin" aria-label="Segure o queixo para inclinar a cabeça"><svg viewBox="0 0 24 24"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg></button>
 <button class="grip" id="g-r" aria-label="Segure para girar a cabeça para um lado"><svg viewBox="0 0 24 24"><path d="M10 7l-5 5 5 5M14 7l5 5-5 5"/></svg></button>

@@ -56,6 +56,6 @@ export const TIER = chosen || (PROFILES[capped] && ORDER.indexOf(capped) < ORDER
 export const AUTO = !chosen;
 export const Q = PROFILES[TIER];
 // retrato do perfil na abertura: define shaders, malhas e caminho de desenho (não mudam sem recarregar)
-export const BOOT = Object.freeze({ fx: true, lensOn: true, lite: 0, hairSeg: 5, beardSeg: 5, hairDens: 1, beardW: 1, clothStep: 1, packW: 0, ...Q });
+export const BOOT = Object.freeze({ mobile: TIER !== 'ultra' && (TOUCH || !!Q.lite), fx: true, lensOn: true, lite: 0, hairSeg: 5, beardSeg: 5, hairDens: 1, beardW: 1, clothStep: 1, packW: 0, ...Q });
 export const demote = () => { const i = ORDER.indexOf(TIER); if (AUTO && i > 0) write('facial.tier', { max: ORDER[i - 1] }); };
 export const forgetDemotion = () => write('facial.tier', {});
