@@ -58,5 +58,10 @@ O perfil Baixa usa a oclusão e a iluminação da pele no lugar das sombras proj
 O estouro de pus usa um jato branco projetado do poro até a lente em 85 ms e um som de pressão sincronizado. audio.js reduz a sobreposição, a compressão de volume e a repetição de comandos de áudio nos loops.
 Na qualidade Baixa, menuIdle() em main.js pausa o desenho 3D no menu após a transição. Para prévia USB, servir dist/ diretamente na raiz.
 
+### Palco compacto, bacia ao lado do pescoço e fade lateral no zoom (27/12/2026)
+- `scene.js` (`STAGE`, `STAGE_BG = 0x282f36`): removida a parede distante `bg` (210×150), cama compactada (`46×58`, ~4× menos triângulos), sombra direcional mais justa (`-19..19`, `far=52`) e shader `fabric()` com fade-out elíptico 3D contínuo para o fundo (em `BOOT.fx` linear e `!BOOT.fx` sRGB).
+- `buildBowl`: bacia movida para o lado do pescoço (`-13.6, -9.8, -3.4`, escala `0.80`, raio de clique `< 4.0`).
+- `stepStage()` (`main.js`) + `Post.fin` / `Post.ov` (`zm`): contrai o raio 3D e `cam.far` (`42..115`) conforme o zoom, faz culling real de `ROOM.bed` e `bowl.g` no zoom fechado e aplica fade lateral progressivo de estúdio nas bordas conforme o jogador aproxima (funciona igual em `ultra` e `baixa`).
+
 ### Trilha e aspirador facial
 Em public/js/audio.js, mr.mp3 e quiet-2.mp3 (Quiet Simulation (1).mp3) alternam após o primeiro gesto, com entrada suave e pausa em segundo plano. Em public/js/main.js, Música começa em 16% (migração `cfg.v4`) e tem controle próprio. A lupa circular (`#lens`, `#b-lens`, passe `lensCam`) foi removida da interface e do render. O aspirador usa motor senoidal e ar filtrado. O efeito úmido toca apenas ao coletar material.

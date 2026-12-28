@@ -17,7 +17,7 @@ import { SKINS, skinMats, uGlow, gripGeo } from './skins.js';
 import { initMenus } from './menu.js';
 import { initGuide } from './guide.js';
 import { PEOPLE, grade, openReview, closeReview } from './review.js';
-import { envMap, room, lights, buildCap, buildHair, buildHairVol, hairVolMat, buildBowl, liftSheet, bandY, BAND, eyeMat, Post, Liquid, capLod } from './scene.js';
+import { envMap, room, lights, buildCap, buildHair, buildHairVol, hairVolMat, buildBowl, liftSheet, bandY, BAND, eyeMat, Post, Liquid, capLod, STAGE, STAGE_BG } from './scene.js';
 
 const $ = (i) => document.getElementById(i), V3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), rnd = (a, b) => a + Math.random() * (b - a);
 const DEF = { amount: 'muitas', count: 220, size: 1, big: 1, black: 1, pores: 1, bleed: 1, sens: 1, hard: 1, moist: .32, dof: 1, vol: .9, music: .16, lens: false, fil: 1, splash: 1, fan: .5, focus: 0, macro: 1, qual: 'auto' };
@@ -33,7 +33,7 @@ const canvas = $('gl'), R = new T.WebGLRenderer({ canvas, antialias: false, powe
 R.shadowMap.enabled = !(BOOT.mobile && BOOT.lowShadow); R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping;
 // sem passe final: os materiais fazem o mesmo ACES (exposição 1,24 do shader final × 0,6, o fator interno do three)
 if (!BOOT.fx) { R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.24 * .6; } R.info.autoReset = true;
-const scene = new T.Scene(); scene.background = new T.Color(0x4a5055); const cam = new T.PerspectiveCamera(26, 1, 1.5, 260), lensCam = new T.PerspectiveCamera(6, 1, 1, 260); scene.environment = envMap(R); scene.environmentIntensity = .56;
+const scene = new T.Scene(); scene.background = new T.Color(STAGE_BG); const cam = new T.PerspectiveCamera(26, 1, 1.5, 115), lensCam = new T.PerspectiveCamera(6, 1, 1, 115); scene.environment = envMap(R); scene.environmentIntensity = .56;
 const LT = lights(scene), ROOM = room(scene); materials(); const bowl = buildBowl(scene);
 const head = new T.Group(); head.rotation.order = 'YXZ'; head.position.copy(PIV); const body = new T.Group(); body.position.copy(PIV).negate(); head.add(body); scene.add(head);
 const post = new Post(R), sfx = new Sfx(); sfx.vol = cfg.vol; sfx.musicVolume = cfg.music; sfx.fanV = cfg.fan;
@@ -93,7 +93,8 @@ const HY = -2.7; function home(imm) { V.ty = 0; V.tp = 0; V.td = fitD(); V.tx = 
 const fitD = () => { const a = innerWidth / innerHeight; return clamp(a > 1 ? 57 : 50 / Math.max(.62, a * 1.12), 40, 78); };
 function zoomAt(f, sx = innerWidth / 2, sy = innerHeight / 2) { const d0 = V.td, d1 = clamp(d0 * f, DMIN, DMAX), h = Math.tan(cam.fov * Math.PI / 360), nx = (sx / innerWidth * 2 - 1) * h * cam.aspect, ny = -(sy / innerHeight * 2 - 1) * h; const zf = 9; V.tx = clamp(V.tx + nx * (d0 - d1), -10, 10); V.tyy = clamp(V.tyy + ny * (d0 - d1), -11, 9); V.td = d1; if (d1 > fitD() * 1.0) { const k = (d1 - fitD()) / 20; V.tx *= 1 - clamp(k); V.tyy += (HY - V.tyy) * clamp(k); } }
 const zoomN = () => clamp((fitD() - V.d) / (fitD() - DMIN));
-let camD = 60; function stepCam(dt) { const k = 1 - Math.exp(-dt * 9), kr = 1 - Math.exp(-dt * 7); V.yaw += (V.ty - V.yaw) * kr; V.pitch += (V.tp - V.pitch) * kr; V.d += (V.td - V.d) * k; V.x += (V.tx - V.x) * k; V.y += (V.tyy - V.y) * k; const br = Math.sin(now * 1.35) * .004; const y = V.yaw * .56 + jerk.y * .06, p = V.pitch * .62 + jerk.p * .06 + br, r = jerk.r * .04; head.rotation.set(p, y, r); U.uHead.value.set(y, p, r); cam.rotation.set(-V.pitch * .38, -V.yaw * .44, 0, 'YXZ'); { const z = cfg.macro * fzK * fzZ * clamp((V.d - 14.5) / 25), d1 = Math.max(Math.min(V.d, 14.5), V.d * (1 - .30 * z)), dd = V.d - d1, hh = Math.tan(cam.fov * Math.PI / 360); camD = d1; cam.position.set(V.x + fzX * hh * cam.aspect * dd, V.y + fzY * hh * dd, d1 + 7); } cam.position.applyQuaternion(cam.quaternion); cam.updateMatrixWorld(); head.updateMatrixWorld(true); }
+let camD = 60, zmFade = 0; function stepStage(dt) { const zRaw = state == 'play' ? clamp(zoomN() * .88 + fzK * .28) : 0; zmFade += (zRaw - zmFade) * (1 - Math.exp(-dt * 8)); if (zmFade < .001) zmFade = 0; post.fin.uniforms.zm.value = zmFade; STAGE.uStage.value.set(-1.6 * (1 - zmFade * .75), -2.5 * (1 - zmFade * .4), 19.4 - 8.2 * zmFade, 1); const wantFar = clamp(camD + 34, 42, 115); if (Math.abs(cam.far - wantFar) > 2.5) { cam.far = wantFar; cam.updateProjectionMatrix(); } const halfW = camD * Math.tan(cam.fov * Math.PI / 360) * cam.aspect; bowl.g.visible = dunkT > 0 || (V.x < -5 && V.y < -3) || (V.x - halfW * 1.18 < -9.2 && zmFade < .82); ROOM.bed.visible = !(state == 'play' && zmFade > .84 && Math.abs(V.x) < 5.5 && V.y > -7 && V.y < 6); }
+function stepCam(dt) { const k = 1 - Math.exp(-dt * 9), kr = 1 - Math.exp(-dt * 7); V.yaw += (V.ty - V.yaw) * kr; V.pitch += (V.tp - V.pitch) * kr; V.d += (V.td - V.d) * k; V.x += (V.tx - V.x) * k; V.y += (V.tyy - V.y) * k; const br = Math.sin(now * 1.35) * .004; const y = V.yaw * .56 + jerk.y * .06, p = V.pitch * .62 + jerk.p * .06 + br, r = jerk.r * .04; head.rotation.set(p, y, r); U.uHead.value.set(y, p, r); cam.rotation.set(-V.pitch * .38, -V.yaw * .44, 0, 'YXZ'); { const z = cfg.macro * fzK * fzZ * clamp((V.d - 14.5) / 25), d1 = Math.max(Math.min(V.d, 14.5), V.d * (1 - .30 * z)), dd = V.d - d1, hh = Math.tan(cam.fov * Math.PI / 360); camD = d1; cam.position.set(V.x + fzX * hh * cam.aspect * dd, V.y + fzY * hh * dd, d1 + 7); } cam.position.applyQuaternion(cam.quaternion); cam.updateMatrixWorld(); head.updateMatrixWorld(true); stepStage(dt); }
 
 // ---------- ferramentas ----------
 let tool = null, toolId = 'loop', tg = new T.Group(); body.add(tg); const built = {}; const P = { x: innerWidth / 2, y: innerHeight / 2, over: false, down: false, hit: null, moved: 0, speed: 0 }; const tp = V3(0, -30, 0), tn = V3(0, 0, 1), last = V3(), prev = V3(), a0 = V3(), a1 = V3(), a2 = V3(), a3 = V3(); let force = 0, tipLift = 0, hot = null, healthyT = 0, overT = 0, held = null, sqT = 0, dropT = 0, spin = 0, vacTip = 1, vacPow = 2, soil = 0, firstTouch = false, grabbed = null, pressL = null;
@@ -339,7 +340,7 @@ function stepTool(dt) { if (tTool.on && !tTool.x && !tTool.y) { tTool.x = innerW
 const R1 = () => tool.r; let hintT = 0, bumps = [], baseH = 0;
 
 // ---------- entrada ----------
-const bp = V3(); function onBowl(x, y) { ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)); ray.setFromCamera(ndc, cam); return state == 'play' && ray.ray.distanceToPoint(bp.copy(bowl.g.position)) < 4.9; }
+const bp = V3(); function onBowl(x, y) { if (!bowl.g.visible) return false; ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight * 2 - 1)); ray.setFromCamera(ndc, cam); return state == 'play' && ray.ray.distanceToPoint(bp.copy(bowl.g.position)) < 4.0; }
 const pts = new Map(); let pinch = null, orbit = null;
 const gripPress = $('tgrip').querySelector('[data-tool-gesture="press"]');
 $('tgrip').addEventListener('pointerdown', e => {
