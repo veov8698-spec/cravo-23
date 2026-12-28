@@ -6,9 +6,9 @@ import { Q, BOOT } from './device.js';
 import CLOTH from '../assets/cloth.js';
 export const BAND = [9.55, 9.15, 7.7, 5.6, 2.6, .2, -1.5, -2.6, -3.6, -4.3, -4.7, -4.8];
 export const bandY = (th) => { const a = Math.abs(th) / Math.PI * 11, i = Math.min(10, Math.floor(a)), f = a - i, s = f * f * (3 - 2 * f); return BAND[i] + (BAND[i + 1] - BAND[i]) * s; };
-export const STAGE_BG = 0x282f36;
+export const STAGE_BG = 0xa8b2ba;
 export const STAGE = {
-  uStage: { value: new T.Vector4(-1.6, -2.5, 19.4, 1) },
+  uStage: { value: new T.Vector4(-1.6, -2.5, 19.6, 0) },
   uBgLin: { value: new T.Color(STAGE_BG) },
   uBgSrgb: { value: new T.Vector3(((STAGE_BG >> 16) & 255) / 255, ((STAGE_BG >> 8) & 255) / 255, (STAGE_BG & 255) / 255) }
 };
@@ -24,8 +24,8 @@ function fabric(col, weave, sheen = .6) { const lean = BOOT.lite > 1, m = lean ?
   diffuseColor.rgb*=mix(.93,mix(.72,1.05,th),fd)*(.93+.14*slub); diffuseColor.rgb*=mix(vec3(.80,.86,.95),vec3(1.),smoothstep(.2,.9,gAO));`)
       .replace('#include <normal_fragment_maps>', `{ vec2 g=ck>.5?vec2(-sign(c.x),0.):vec2(0.,-sign(c.y)); vec3 q=vRs*1.1; float a0=fbm(q); vec3 w=vec3(g*.30*fd,0.)-vec3(fbm(q+vec3(.25,0.,0.))-a0,fbm(q+vec3(0.,.25,0.))-a0,0.)*.55; normal=normalize(normal+(viewMatrix*vec4(w,0.)).xyz); }`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=gAO*gAO; reflectedLight.indirectSpecular*=gAO; reflectedLight.directDiffuse*=mix(.55,1.,gAO);'); if (lean) leanEnv(s, sheen * .22);
-    if (BOOT.fx) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{ vec2 _sd=(vWd.xy-uStage.xy)/vec2(uStage.z,uStage.z*1.14); float _sf=smoothstep(.68,1.02,length(_sd))*uStage.w; outgoingLight=mix(outgoingLight,uBgLin,_sf); }\n#include <opaque_fragment>');
-    else s.fragmentShader = s.fragmentShader.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n{ vec2 _sd=(vWd.xy-uStage.xy)/vec2(uStage.z,uStage.z*1.14); float _sf=smoothstep(.68,1.02,length(_sd))*uStage.w; gl_FragColor.rgb=mix(gl_FragColor.rgb,uBgSrgb,_sf); }'); }; m.customProgramCacheKey = () => 'fabS' + weave + BOOT.lite + (BOOT.fx ? 1 : 0); return m; }
+    if (BOOT.fx) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '{ vec2 _sd=(vWd.xy-uStage.xy)/vec2(uStage.z,uStage.z*1.14); float _sf=clamp(smoothstep(.54,1.0,length(_sd))+uStage.w,0.,1.); _sf=_sf*_sf*(3.-2.*_sf); outgoingLight=mix(outgoingLight,uBgLin,_sf); }\n#include <opaque_fragment>');
+    else s.fragmentShader = s.fragmentShader.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n{ vec2 _sd=(vWd.xy-uStage.xy)/vec2(uStage.z,uStage.z*1.14); float _sf=clamp(smoothstep(.54,1.0,length(_sd))+uStage.w,0.,1.); _sf=_sf*_sf*(3.-2.*_sf); gl_FragColor.rgb=mix(gl_FragColor.rgb,uBgSrgb,_sf); }'); }; m.customProgramCacheKey = () => 'fabS' + weave + BOOT.lite + (BOOT.fx ? 1 : 0); return m; }
 const dec = (b, C) => { const t = atob(b), a = new Uint8Array(t.length); for (let i = 0; i < a.length; i++) a[i] = t.charCodeAt(i); return new C(a.buffer); };
 // Decima uma grade nx×ny mantendo atributos (e normais) da malha completa: as dobras continuam na iluminação.
 export function gridLod(g, nx, ny, cols, rows) {
@@ -117,7 +117,7 @@ export class Post { constructor(r) { this.r = r; this.cam = new T.Camera(); this
       float hand(vec2 p){float d=1.;for(int i=0;i<4;i++){float k=float(i);d=sm(d,cap(p,vec2(-.12+k*.085,-.02),vec2(-.21+k*.108,.36+.06*sin(k*1.3+.6)),.046));}d=sm(d,cap(p,vec2(-.04,-.10),vec2(.09,-.10),.125));d=sm(d,cap(p,vec2(-.08,-.12),vec2(-.33,.05),.05));return sm(d,cap(p,vec2(.05,-.2),vec2(.44,-1.2),.135));}
       void main(){vec3 a=texture2D(c,u).rgb;if(wp.w>.01){vec2 mv=wv.xy*.055;vec3 s=vec3(0.);for(int i=-6;i<=6;i++)s+=min(texture2D(c,u+mv*float(i)/6.).rgb,vec3(3.));a=mix(a,s/13.,clamp(wp.w*length(wv.xy)*1.6,0.,1.));}vec3 bl=(texture2D(c,u+px*vec2(1.,0.)).rgb+texture2D(c,u-px*vec2(1.,0.)).rgb+texture2D(c,u+px*vec2(0.,1.)).rgb+texture2D(c,u-px*vec2(0.,1.)).rgb)*.25;float sh=1.-smoothstep(1.,3.5,texture2D(c,u).a);a=max(vec3(0.),a+(a-clamp(bl,a*.4,a*2.5))*.38*sh);
        vec3 glow=vec3(0.);for(int i=0;i<${Q.aoR > 1 ? 8 : 4};i++){float t=float(i)*${Q.aoR > 1 ? '.785' : '1.5708'};vec3 s=texture2D(c,u+vec2(cos(t),sin(t))*px*9.).rgb;glow+=max(vec3(0.),min(s,vec3(8.))-1.1);}a+=glow*${Q.aoR > 1 ? '.018' : '.036'};
-       float A=aoS(u);a*=mix(vec3(1.),pow(vec3(A),vec3(.95,1.22,1.34)),.92);vec3 o=tmap(a);vec2 v=u-.5;{vec2 sv=vec2(v.x*(1.08+.58*zm),v.y*(.84+.26*zm));float sf=smoothstep(mix(.46,.24,zm),mix(.94,.60,zm),length(sv));sf=sf*sf*mix(.28,.93,zm);o=mix(o,vec3(.078,.094,.112),sf);}
+       float A=aoS(u);a*=mix(vec3(1.),pow(vec3(A),vec3(.95,1.22,1.34)),.92);vec3 o=tmap(a);vec2 v=u-.5;o*=1.-dot(v,v)*.16;
        if(lens.z>0.){vec2 q=gl_FragCoord.xy-lens.xy;float R=lens.z,D=length(q);if(D<R){vec2 w=q/R;vec2 lu=w*(1.-.05*(1.-dot(w,w)))*.5+.5;vec3 m=tmap(texture2D(l,lu).rgb);m*=1.-.16*smoothstep(.75,1.,D/R);m+=.05*smoothstep(.5,0.,length(w-vec2(-.42,.55)));o=mix(m,o,smoothstep(R-1.5,R,D));}}
        if(spOn>.5){vec2 as=vec2(res.x/res.y,1.);vec2 wp=vec2(n2(u*as*9.)-.5,n2(u*as*9.+7.)-.5)*.015+vec2(n2(u*as*34.)-.5,n2(u*as*34.+3.)-.5)*.0032;vec2 su=u+wp/as;vec4 spV=texture2D(sp,su);float h=spV.r;
         if(h>.05){vec2 e=vec2(2.2)/res;float e2=3.;vec2 g=vec2(H(su+vec2(e.x,0.))-H(su-vec2(e.x,0.)),H(su+vec2(0.,e.y))-H(su-vec2(0.,e.y)));vec2 G=vec2(H(su+vec2(e.x*e2,0.))-H(su-vec2(e.x*e2,0.)),H(su+vec2(0.,e.y*e2))-H(su-vec2(0.,e.y*e2)))/e2;g=mix(g,G,.6);
@@ -152,7 +152,7 @@ export class Post { constructor(r) { this.r = r; this.cam = new T.Camera(); this
   // Nenhum alvo HalfFloat; vinheta, dor e escurecimento são uma única mistura por cima.
   initLite() {
     const base = { depthTest: false, depthWrite: false, vertexShader: FSQ };
-    this.ov = new T.ShaderMaterial({ ...base, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.SrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { red: this.fin.uniforms.red, fade: this.fin.uniforms.fade, zm: this.fin.uniforms.zm }, fragmentShader: 'varying vec2 u;uniform float red,fade,zm;void main(){vec2 v=u-.5;vec2 sv=vec2(v.x*(1.08+.58*zm),v.y*(.84+.26*zm));float sf=smoothstep(mix(.46,.24,zm),mix(.94,.60,zm),length(sv));sf=sf*sf*mix(.28,.93,zm);float d=dot(v,v),k=clamp(red*(.18+1.8*d),0.,1.);vec3 c=(vec3(.078,.094,.112)*sf*(1.-k)+vec3(.62,.02,.03)*k)*(1.-fade)+vec3(.93,.95,.96)*fade;gl_FragColor=vec4(c,(1.-sf)*(1.-k)*(1.-fade));}' });
+    this.ov = new T.ShaderMaterial({ ...base, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.SrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, uniforms: { red: this.fin.uniforms.red, fade: this.fin.uniforms.fade }, fragmentShader: 'varying vec2 u;uniform float red,fade;void main(){vec2 v=u-.5;float d=dot(v,v),k=clamp(red*(.18+1.8*d),0.,1.);gl_FragColor=vec4(vec3(.62,.02,.03)*k*(1.-fade)+vec3(.93,.95,.96)*fade,(1.-d*.16)*(1.-k)*(1.-fade));}' });
     this.lm = new T.ShaderMaterial({ ...base, transparent: true, uniforms: { l: this.fin.uniforms.l, lens: this.fin.uniforms.lens, red: this.fin.uniforms.red, fade: this.fin.uniforms.fade }, fragmentShader: 'uniform sampler2D l;uniform vec4 lens;uniform float red,fade;void main(){float R=lens.z;vec2 w=(gl_FragCoord.xy-lens.xy)/R;float D=length(w)*R;if(D>=R)discard;vec3 m=texture2D(l,w*(1.-.05*(1.-dot(w,w)))*.5+.5).rgb;m*=1.-.16*smoothstep(.75,1.,D/R);m+=.05*smoothstep(.5,0.,length(w-vec2(-.42,.55)));m=mix(m,vec3(.62,.02,.03),clamp(red*.4,0.,1.));m=mix(m,vec3(.93,.95,.96),fade);gl_FragColor=vec4(m,1.-smoothstep(R-1.5,R,D));}' });
     // gotas na lente e pano na câmera: o mesmo shader final, lendo uma cópia da tela (sem mapa de tons, AO nem nitidez)
     let f = this.fin.fragmentShader.replace(/vec3 tmap\(vec3 x\)\{.*\n/, 'vec3 tmap(vec3 x){return x;}\n');
