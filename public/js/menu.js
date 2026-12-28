@@ -1,6 +1,7 @@
-// Menus: personagens (com desbloqueio), loja de visuais e dicas de cada ferramenta.
-import { SKINS } from './skins.js';
+// Menus: personagens (com desbloqueio), loja de visuais (com raridades e filtros) e dicas de cada ferramenta.
+import { SKINS, RARITY_META } from './skins.js';
 const $ = (i) => document.getElementById(i);
+const SHOP_FILTERS = [['all', 'Todas'], ['lendaria', 'Lendárias & 2027'], ['epica', 'Épicas'], ['rara', 'Raras'], ['comum', 'Comuns'], ['own', 'Minhas']];
 // [o que faz, como usar, melhor para]
 export const TIPS = {
   loop: ['Tira cravos e poros entupidos apertando em volta deles.', 'Centralize o aro no cravo e segure. Mexa bem pouquinho para o conteúdo sair mais rápido.', 'Cravos pretos, sebáceos do nariz e espinhas pequenas'],
@@ -35,19 +36,65 @@ export const TIPS = {
 };
 for (const k of ['m_white', 'm_clay', 'm_black', 'm_rose', 'm_gel', 'm_hydra']) TIPS[k] = ['Máscara de tratamento aplicada com pincel macio.', 'Segure e pinte o rosto em faixas; as cerdas dobram e deixam marcas suaves. Para tirar, use água e esponja.', 'Finalizar o rosto limpo'];
 export function initMenus(A) { // A: api do jogo
-  const save = A.save, close = () => { for (const i of ['chars', 'shop']) $(i).hidden = true; shopTool = null; }; let shopTool = null, sel = null, ang = .4;
+  const save = A.save, close = () => { for (const i of ['chars', 'shop']) $(i).hidden = true; shopTool = null; }; let shopTool = null, sel = null, ang = .4, rarFilter = 'all';
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = close; });
-  $('b-chars').onclick = () => { const o = $('chars').hidden; close(); if (o) { chars(); $('chars').hidden = false; } };
+  $('b-chars').onclick = () => { const o = $('chars').hidden; close(); A.closeDaily?.(); A.closeMore?.(); if (o) { chars(); $('chars').hidden = false; } };
   function chars() { $('cgrid').innerHTML = A.chars().map((c, k) => { const un = k <= save.unlocked, n = save.clean[k] || 0; return `<button class="cc${un ? '' : ' lk'}" data-k="${k}" aria-label="${c.name}${un ? '' : ', bloqueado'}"${k == A.cur() ? ' aria-current="true"' : ''}><img loading="lazy" alt="" src="${A.thumb(k)}">${un ? (n ? (save.rate?.[k] != null ? `<i class="rt" style="font-style:normal"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z"/></svg>${save.rate[k].toFixed(1).replace('.', ',')}</i>` : `<i class="ok">${n}x</i>`) : '') : '<i class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></i>'}<span>${c.name}</span></button>`; }).join(''); $('csum').textContent = `${save.unlocked + 1} de 20 desbloqueados. Termine uma limpeza para liberar a próxima pessoa.`; $('cgrid').querySelectorAll('.cc').forEach(b => { b.onclick = () => { const k = +b.dataset.k; if (k > save.unlocked) { A.toast('Termine a limpeza anterior para desbloquear', 'warn'); return; } close(); A.go(k); }; }); }
   const money = () => { $('money').textContent = $('smoney').textContent = save.money; };
-  $('b-shop').onclick = () => { const o = $('shop').hidden; close(); if (o) { shopTool = A.skinnable(A.tool()) ? A.main(A.tool()) : 'loop'; sel = save.equip[shopTool] ?? null; $('shop').hidden = false; money(); tools(); grid(); detail(); } };
+  function openShopAt(toolPref, skinPref) {
+    close(); A.closeDaily?.(); A.closeMore?.();
+    shopTool = toolPref || (A.skinnable(A.tool()) ? A.main(A.tool()) : 'loop');
+    sel = skinPref !== undefined ? skinPref : (save.equip[shopTool] ?? null);
+    if (skinPref !== undefined) rarFilter = 'all';
+    $('shop').hidden = false; money(); tools(); filters(); grid(); detail();
+    if (skinPref !== undefined) {
+      const btn = $('sgrid').querySelector(`.sk[data-s="${skinPref ?? ''}"]`);
+      btn?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+  $('b-shop').onclick = () => { const o = $('shop').hidden; close(); A.closeDaily?.(); A.closeMore?.(); if (o) openShopAt(); };
   function tools() { $('stools').innerHTML = A.toolList().map(t => `<button data-t="${t.id}" aria-pressed="${t.id == shopTool}">${t.name}</button>`).join(''); $('stools').querySelectorAll('button').forEach(b => { b.onclick = () => { shopTool = b.dataset.t; sel = save.equip[shopTool] ?? null; tools(); grid(); detail(); }; }); }
-  function grid() { const eq = save.equip[shopTool] ?? null; $('sgrid').innerHTML = [{ id: null, name: 'Original', price: 0 }, ...SKINS].map(s => { const own = s.id == null || save.owned.includes(s.id); return `<button class="sk${own ? ' own' : ''}" data-s="${s.id ?? ''}" aria-pressed="${s.id == sel}"><canvas width="96" height="96"></canvas><b>${s.name}</b><em>${s.id == eq ? 'Em uso' : own ? 'Seu' : '$ ' + s.price}</em></button>`; }).join(''); $('sgrid').querySelectorAll('.sk').forEach(b => { const id = b.dataset.s === '' ? null : +b.dataset.s; b.onclick = () => { sel = id; $('sgrid').querySelectorAll('.sk').forEach(x => x.setAttribute('aria-pressed', x == b)); detail(); A.click(); }; A.swatch(id, b.querySelector('canvas')); }); }
-  function detail() { const s = sel == null ? null : SKINS[sel], own = !s || save.owned.includes(sel), eq = (save.equip[shopTool] ?? null) == sel; $('sname').textContent = s ? s.name : 'Original'; $('sfor').textContent = A.famName(shopTool); const b = $('sbuy'), all = $('sall'); all.hidden = !own; if (own) { b.textContent = eq ? 'Em uso' : 'Usar nesta ferramenta'; b.disabled = eq; } else { b.textContent = `Comprar por $ ${s.price}`; b.disabled = save.money < s.price; } $('smiss').textContent = !own && save.money < s.price ? `Faltam $ ${s.price - save.money}. Termine mais limpezas para ganhar.` : ''; }
+  function filters() { const el = $('sfilt'); if (!el) return; el.innerHTML = SHOP_FILTERS.map(([k, n]) => `<button data-f="${k}" aria-pressed="${k == rarFilter}">${n}</button>`).join(''); el.querySelectorAll('button').forEach(b => { b.onclick = () => { rarFilter = b.dataset.f; filters(); grid(); A.click(); }; }); }
+  function grid() {
+    const eq = save.equip[shopTool] ?? null;
+    const base = (rarFilter == 'all' || rarFilter == 'comum' || rarFilter == 'own') ? [{ id: null, name: 'Original', price: 0, rarity: 'comum', a: '#b4bac2', b: '#e2e8f0', c: '#64748b' }] : [];
+    const list = SKINS.filter(s => {
+      if (rarFilter == 'all') return true;
+      if (rarFilter == 'own') return save.owned.includes(s.id);
+      if (rarFilter == 'lendaria') return s.rarity == 'lendaria' || s.rarity == 'evento';
+      return (s.rarity || 'comum') == rarFilter;
+    });
+    const items = [...base, ...list];
+    $('sgrid').innerHTML = items.length ? items.map(s => {
+      const own = s.id == null || save.owned.includes(s.id);
+      const rm = s.id != null ? RARITY_META[s.rarity || 'comum'] : null;
+      const bg = `radial-gradient(circle at 35% 30%,${s.b}55,${s.a}e6 80%)`;
+      return `<button class="sk${own ? ' own' : ''}${s.rarity == 'lendaria' || s.rarity == 'evento' ? ' leg' : ''}" data-s="${s.id ?? ''}" aria-pressed="${s.id == sel}">${rm && s.rarity != 'comum' ? `<i class="rar-b" style="background:${rm.bg};color:${rm.col}">${rm.label}</i>` : ''}<span class="sk-sw" style="background:${bg}"><canvas width="96" height="96"></canvas></span><b>${s.name}</b><em>${s.id == eq ? 'Em uso' : own ? 'Seu' : '$ ' + s.price}</em></button>`;
+    }).join('') : '<p class="s-empty">Nenhuma skin nesta categoria ainda.</p>';
+    $('sgrid').querySelectorAll('.sk').forEach(b => {
+      const id = b.dataset.s === '' ? null : +b.dataset.s;
+      b.onclick = () => { sel = id; $('sgrid').querySelectorAll('.sk').forEach(x => x.setAttribute('aria-pressed', x == b)); detail(); A.click(); };
+      A.swatch(id, b.querySelector('canvas'));
+    });
+  }
+  function detail() {
+    const s = sel == null ? null : SKINS[sel], own = !s || save.owned.includes(sel), eq = (save.equip[shopTool] ?? null) == sel;
+    $('sname').textContent = s ? s.name : 'Original';
+    $('sfor').textContent = A.famName(shopTool);
+    const rEl = $('srar');
+    if (rEl) {
+      if (s) { const rm = RARITY_META[s.rarity || 'comum']; rEl.hidden = false; rEl.textContent = rm.label; rEl.style.background = rm.bg; rEl.style.color = rm.col; }
+      else rEl.hidden = true;
+    }
+    const b = $('sbuy'), all = $('sall'); all.hidden = !own;
+    if (own) { b.textContent = eq ? 'Em uso' : 'Usar nesta ferramenta'; b.disabled = eq; }
+    else { b.textContent = `Comprar por $ ${s.price}`; b.disabled = save.money < s.price; }
+    $('smiss').textContent = !own && save.money < s.price ? `Faltam $ ${s.price - save.money}. Conclua missões diárias ou atendimentos.` : '';
+  }
   $('sbuy').onclick = () => { if (sel != null && !save.owned.includes(sel)) { const p = SKINS[sel].price; if (save.money < p) return; save.money -= p; save.owned.push(sel); A.coin(); A.onBuy?.(); } A.equip(shopTool, sel); money(); grid(); detail(); };
   $('sall').onclick = () => { for (const t of A.toolList()) A.equip(t.id, sel, 1); A.equip(shopTool, sel); grid(); detail(); A.toast('Visual aplicado em todas as ferramentas', 'ok'); };
   // dicas
   let ht = 0; function tip(id, auto) { const t = TIPS[id]; if (!t) return; $('how').innerHTML = `<h3>${A.toolName(id)}</h3><p>${t[0]}</p><p><b>Como usar:</b> ${t[1]}</p><p><b>Bom para:</b> ${t[2]}</p>`; $('how').hidden = false; $('b-how').setAttribute('aria-pressed', 'true'); clearTimeout(ht); if (auto) ht = setTimeout(hide, 7500); } function hide() { $('how').hidden = true; $('b-how').setAttribute('aria-pressed', 'false'); }
   $('b-how').onclick = () => { if ($('how').hidden) tip(A.tool()); else hide(); };
-  return { money, close, chars, isOpen: () => !$('shop').hidden || !$('chars').hidden, onTool(id) { if (!save.seen.includes(id)) { save.seen.push(id); A.store(); tip(id, 1); } else if (!$('how').hidden) tip(id); }, press() { if (!$('how').hidden) hide(); }, tick(dt) { if (!$('shop').hidden && shopTool) { ang += dt * .7; A.preview(shopTool, sel, ang, $('sprev')); } } };
+  return { money, close, chars, openSkin: (skinId) => openShopAt(null, skinId), isOpen: () => !$('shop').hidden || !$('chars').hidden, onTool(id) { if (!save.seen.includes(id)) { save.seen.push(id); A.store(); tip(id, 1); } else if (!$('how').hidden) tip(id); }, press() { if (!$('how').hidden) hide(); }, tick(dt) { if (!$('shop').hidden && shopTool) { ang += dt * .7; A.preview(shopTool, sel, ang, $('sprev')); } } };
 }

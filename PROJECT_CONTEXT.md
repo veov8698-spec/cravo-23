@@ -65,3 +65,11 @@ Na qualidade Baixa, menuIdle() em main.js pausa o desenho 3D no menu após a tra
 
 ### Trilha e aspirador facial
 Em public/js/audio.js, mr.mp3 e quiet-2.mp3 (Quiet Simulation (1).mp3) alternam após o primeiro gesto, com entrada suave e pausa em segundo plano. Em public/js/main.js, Música começa em 16% (migração `cfg.v4`) e tem controle próprio. A lupa circular (`#lens`, `#b-lens`, passe `lensCam`) foi removida da interface e do render. O aspirador usa motor senoidal e ar filtrado. O efeito úmido toca apenas ao coletar material.
+
+### Menu clínico com doutora, +64 skins, Diário/Calendário, Prêmio do Tutorial e UI limpa (27/12/2026)
+- **Menu inicial (`index.html`, `public/js/home.js`, `public/js/main.js`, `public/assets/menu-doctor.svg`):** substitui o rosto 3D desfocado por ilustração clínica azul-e-branco de doutora sorrindo segurando extrator (`menu-doctor.svg`, pausando o render 3D do rosto no menu em todos os dispositivos e mantendo apenas prévia da loja e vitrine).
+- **Vitrine animada da loja (`#m-show`, `public/js/rewards.js`):** card lateral rotativo a cada 3,6s exibindo skins Épicas, Lendárias e Ano Novo 2027 com clique direto para a Loja (`menu.openSkin(id)`).
+- **+64 novas skins (`public/js/skins.js` → 114 skins totais):** preservados IDs `0..49` originais + 64 novos (`50..113`) com raridades (`comum`, `rara`, `epica`, `lendaria`, `evento`), 4 novos shaders animados (`pat 27..30`: fogos 2027, plasma, escama dragão iridescente, raio elétrico) e filtros de raridade na loja (`#sfilt` em `public/js/menu.js`).
+- **Missões Diárias & Calendário de Login (`public/js/rewards.js`, `#daily`, `#gift`):** missão diária de login entrega 1 skin de presente ao entrar; calendário de 14 dias dá skins em dias alternados ("dia sim, dia não" — Dia 1 boas-vindas, Dias 3/5/7/9/11/13/14 skins Lendárias).
+- **Prêmio permanente do Tutorial (`TUTORIAL_REWARD_SKINS = [50, 51, 52]`):** ao concluir o tutorial e sair da tela de estatísticas (`#fin`), o jogador recebe permanentemente **Ano Novo 2027**, **Safira Clínica** e **Cristal Aurora** no modal `#gift`.
+- **UI/UX Gameplay mais limpa + 3 pontinhos (`#b-more`, `#side-more`):** mantém desenhos/bandeja das ferramentas (`#tray`) e recolhe os ícones superiores direitos atrás do botão `⋮` (`#b-more`), com visual HUD mais limpo.

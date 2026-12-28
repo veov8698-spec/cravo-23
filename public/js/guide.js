@@ -24,7 +24,7 @@ export function initGuide(A) { // A: api do jogo
   const res = (f) => ({ tg: () => nearest(f()), pr: () => [T.m0 - Math.min(T.m0, f().length), T.m0], ok: () => !f().length, n0: () => f().length });
   const make = () => [
     { t: 'Conheça o rosto', d: 'A pessoa está deitada. Arraste um dos pontos brancos em volta da cabeça para virar o rosto.', c: 'Vire sempre devagar e trabalhe com a área de frente para você.', el: () => document.querySelector('#g-l'), ok: () => Math.abs(A.yaw()) > .28 || Math.abs(A.pitch()) > .2 },
-    { t: 'Chegue perto', d: 'Aproxime com a roda do mouse ou o botão +. No celular, afaste dois dedos na tela.', c: 'De perto você acerta o ponto certo e não aperta pele saudável.', el: () => $('b-in'), ok: () => A.dist() < 40 },
+    { t: 'Chegue perto', d: 'Aproxime com a roda do mouse ou toque nos 3 pontinhos (⋮) e no botão +. No celular, afaste dois dedos na tela.', c: 'De perto você acerta o ponto certo e não aperta pele saudável.', el: () => $('side')?.classList.contains('open') ? $('b-in') : $('b-more'), ok: () => A.dist() < 40 },
     { t: 'Áreas proibidas', d: 'Olhos, dentro do nariz e boca ficam vermelhos. Neles, ferramentas e produtos não funcionam.', c: 'São áreas sensíveis. Trabalhe em volta, nunca em cima.', z: 57, btn: 'Entendi', st: () => A.zones(1), end: () => A.zones(0), ok: () => false },
     { tool: 'spray', t: 'Umedeça a pele', d: 'Segure sobre o rosto e passe pelas bochechas, nariz e testa.', c: 'Pele úmida amolece os cravos e tudo sai com menos força.', ...timed('spray', 1.6), z: 40, tg0: 1 },
     { tool: 'loop', t: 'Tire os cravos pretos', d: 'Coloque o aro em volta do cravo marcado, segure e espere sair devagar.', c: 'O círculo verde é a força certa. Se ficar vermelho, solte na hora.', ...ext(l => l.type == 4) },
@@ -50,7 +50,7 @@ export function initGuide(A) { // A: api do jogo
   async function stop() { document.body.classList.remove('notool'); A.zones(0); A.areas(-1); if (T.busy) return; T.busy = true; T.on = false; T.i = -1; $('tut').hidden = true; PULSE(); mk = null; sync(); await A.train(false); T.busy = false; }
   const sync = () => { for (const b of [$('b-tut'), $('set-tut')]) b.setAttribute('aria-pressed', T.on); $('set-tut').querySelector('em').textContent = T.on ? 'Ativado' : 'Desativado'; };
   $('b-tut').onclick = $('set-tut').onclick = () => { A.click(); T.on ? stop() : start(); };
-  function offer(v) { if (v) { card('<h3>Primeira vez aqui?</h3><p>O tutorial mostra o que pegar e o que fazer, da primeira extração até a avaliação.</p><div class="rw"><button id="tut-g">Começar tutorial</button><button id="tut-x">Jogar direto</button></div>'); T.of = 1; $('tut-g').onclick = start; $('tut-x').onclick = () => { offer(false); A.seen(); }; } else if (T.of) { T.of = 0; $('tut').hidden = true; A.seen(); } }
+  function offer(v) { if (v) { card('<h3>Primeira vez aqui?</h3><p>O tutorial mostra cada passo do atendimento — e ao terminar você ganha <b>3 skins permanentes</b> (inclui <b>Ano Novo 2027</b>)!</p><div class="rw"><button id="tut-g">Começar tutorial</button><button id="tut-x">Jogar direto</button></div>'); T.of = 1; $('tut-g').onclick = start; $('tut-x').onclick = () => { offer(false); A.seen(); }; } else if (T.of) { T.of = 0; $('tut').hidden = true; A.seen(); } }
   let ev = 0;
   return { T, start, stop, offer, show, target: () => mk, isOpen: () => open,
     face() { auto = false; if (!T.on) show(false); mk = null; sync(); },

@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5fbff"/>
+      <stop offset="48%" stop-color="#e3f2fd"/>
+      <stop offset="100%" stop-color="#b9ddfa"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="72%" cy="38%" r="45%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset="55%" stop-color="#d6ecff" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#7ec0f5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="22%" cy="80%" r="48%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset="100%" stop-color="#cfe8fc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#eef5fb"/>
+      <stop offset="100%" stop-color="#d6e6f5"/>
+    </linearGradient>
+    <linearGradient id="coatShadow" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#dceaf6"/>
+      <stop offset="100%" stop-color="#bdd5ea"/>
+    </linearGradient>
+    <linearGradient id="scrub" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0%" stop-color="#2e8be0"/>
+      <stop offset="100%" stop-color="#0e5aa6"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#fde0cd"/>
+      <stop offset="65%" stop-color="#f2c4a8"/>
+      <stop offset="100%" stop-color="#e3a989"/>
+    </linearGradient>
+    <linearGradient id="skinShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2a786"/>
+      <stop offset="100%" stop-color="#cc8d6e"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#4e3022"/>
+      <stop offset="50%" stop-color="#2f1a11"/>
+      <stop offset="100%" stop-color="#1b0e08"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7fbff"/>
+      <stop offset="40%" stop-color="#b9c8d6"/>
+      <stop offset="70%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#768899"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="#90caf9" stop-opacity=".2"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0c4a8a" flood-opacity=".14"/>
+    </filter>
+  </defs>
+
+  <!-- Fundo clínica azul e branco luminoso -->
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect width="1440" height="900" fill="url(#glow1)"/>
+  <rect width="1440" height="900" fill="url(#glow2)"/>
+
+  <!-- Painéis arquitetônicos sutis de clínica ao fundo -->
+  <g opacity=".55">
+    <rect x="660" y="60" width="210" height="440" rx="28" fill="url(#glass)" stroke="#ffffff" stroke-width="2"/>
+    <rect x="900" y="95" width="460" height="300" rx="32" fill="url(#glass)" stroke="#ffffff" stroke-width="2"/>
+    <rect x="1160" y="430" width="220" height="390" rx="28" fill="url(#glass)" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="760" cy="180" r="68" fill="#ffffff" opacity=".45" filter="url(#soft)"/>
+    <circle cx="1280" cy="210" r="90" fill="#64b5f6" opacity=".22" filter="url(#soft)"/>
+    <circle cx="1120" cy="640" r="120" fill="#ffffff" opacity=".5" filter="url(#soft)"/>
+  </g>
+
+  <!-- Cruzes clínicas e brilhos decorativos sutis -->
+  <g fill="#42a5f5" opacity=".20">
+    <path d="M620 140h18v-18h14v18h18v14h-18v18h-14v-18h-18z"/>
+    <path d="M1325 135h14v-14h10v14h14v10h-14v14h-10v-14h-14z"/>
+    <path d="M1265 510h12v-12h10v12h12v10h-12v12h-10v-12h-12z"/>
+  </g>
+  <g fill="#ffffff" opacity=".88">
+    <path d="M742 292l5 16 16 5-16 5-5 16-5-16-16-5 16-5z"/>
+    <path d="M1196 270l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/>
+    <path d="M688 530l3.5 11 11 3.5-11 3.5-3.5 11-3.5-11-11-3.5 11-3.5z"/>
+  </g>
+
+  <!-- Halo luminoso atrás da doutora -->
+  <circle cx="980" cy="465" r="300" fill="#ffffff" opacity=".72"/>
+  <circle cx="980" cy="465" r="340" fill="none" stroke="#80c2f7" stroke-width="2" stroke-dasharray="10 12" opacity=".45"/>
+
+  <!-- DOUTORA SORRINDO SEGURANDO EQUIPAMENTO (lado direito-centro) -->
+  <g transform="translate(590, 58)" filter="url(#shadow)">
+    <!-- Cabelo traseiro (coque baixo elegante de clínica) -->
+    <ellipse cx="478" cy="235" rx="64" ry="56" fill="url(#hair)"/>
+    <path d="M294 218 C275 305, 290 382, 324 415 L458 415 C492 380, 502 292, 480 212 Z" fill="url(#hair)"/>
+
+    <!-- Tronco / Scrub azul clínico -->
+    <path d="M250 470 C285 432, 338 414, 390 414 C442 414, 495 432, 530 470 L585 845 L195 845 Z" fill="url(#scrub)"/>
+    <!-- Decote V do scrub -->
+    <path d="M336 420 L390 526 L444 420" fill="none" stroke="#0a4480" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+
+    <!-- Jaleco branco (ombros, mangas e lapelas) -->
+    <path d="M178 845 L218 525 C228 465, 266 428, 330 412 L386 544 L368 845 Z" fill="url(#coat)"/>
+    <path d="M602 845 L562 525 C552 465, 514 428, 450 412 L394 544 L412 845 Z" fill="url(#coat)"/>
+    <!-- Sombreamento interno das lapelas -->
+    <path d="M330 412 L292 468 L334 500 L314 532 L386 565 Z" fill="url(#coatShadow)"/>
+    <path d="M450 412 L488 468 L446 500 L466 532 L394 565 Z" fill="url(#coatShadow)"/>
+    <!-- Contorno limpo do jaleco -->
+    <path d="M330 412 L386 558 L368 845 M450 412 L394 558 L412 845" fill="none" stroke="#c3daf0" stroke-width="3"/>
+    <!-- Bolso e crachá azul -->
+    <rect x="444" y="618" width="92" height="106" rx="14" fill="#f7fbff" stroke="#c6dcf0" stroke-width="3"/>
+    <rect x="456" y="544" width="66" height="44" rx="8" fill="#ffffff" stroke="#85bdf0" stroke-width="2.5"/>
+    <rect x="466" y="556" width="24" height="20" rx="4" fill="#2e8be0"/>
+    <line x1="497" y1="561" x2="514" y2="561" stroke="#6aaee8" stroke-width="3" stroke-linecap="round"/>
+    <line x1="497" y1="571" x2="511" y2="571" stroke="#a6cff5" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Estetoscópio discreto azul-clínico no pescoço -->
+    <path d="M320 422 C308 492, 316 555, 344 592 M460 422 C474 495, 466 558, 434 594" fill="none" stroke="#1668b8" stroke-width="11" stroke-linecap="round"/>
+    <circle cx="348" cy="598" r="19" fill="#dceaf7" stroke="#1668b8" stroke-width="5"/>
+    <circle cx="348" cy="598" r="8" fill="#5da9e9"/>
+
+    <!-- Pescoço -->
+    <path d="M352 340 L352 432 C352 456, 428 456, 428 432 L428 340 Z" fill="url(#skin)"/>
+    <path d="M352 356 C376 382, 404 382, 428 356 L428 386 C402 404, 376 404, 352 386 Z" fill="url(#skinShade)" opacity=".45"/>
+
+    <!-- Orelhas -->
+    <ellipse cx="301" cy="264" rx="16" ry="26" fill="url(#skin)"/>
+    <ellipse cx="479" cy="264" rx="16" ry="26" fill="url(#skin)"/>
+    <circle cx="300" cy="285" r="5" fill="#7ec4fa"/>
+    <circle cx="480" cy="285" r="5" fill="#7ec4fa"/>
+
+    <!-- Rosto -->
+    <path d="M304 214 C304 148, 476 148, 476 214 C478 296, 444 366, 390 368 C336 366, 302 296, 304 214 Z" fill="url(#skin)"/>
+
+    <!-- Rubor suave nas bochechas -->
+    <ellipse cx="340" cy="282" rx="26" ry="14" fill="#f48fb1" opacity=".26"/>
+    <ellipse cx="440" cy="282" rx="26" ry="14" fill="#f48fb1" opacity=".26"/>
+
+    <!-- Sobrancelhas simpáticas -->
+    <path d="M328 225 C342 215, 362 216, 374 223" fill="none" stroke="#3c2317" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M406 223 C418 216, 438 215, 452 225" fill="none" stroke="#3c2317" stroke-width="6.5" stroke-linecap="round"/>
+
+    <!-- Olhos sorridentes e brilhantes -->
+    <g>
+      <ellipse cx="352" cy="252" rx="16" ry="13.5" fill="#ffffff"/>
+      <circle cx="354" cy="252" r="9.5" fill="#3a2318"/>
+      <circle cx="354" cy="252" r="4.8" fill="#140c08"/>
+      <circle cx="358" cy="248" r="3.4" fill="#ffffff"/>
+      <path d="M333 248 C344 236, 363 236, 371 248" fill="none" stroke="#24130c" stroke-width="4.8" stroke-linecap="round"/>
+
+      <ellipse cx="428" cy="252" rx="16" ry="13.5" fill="#ffffff"/>
+      <circle cx="426" cy="252" r="9.5" fill="#3a2318"/>
+      <circle cx="426" cy="252" r="4.8" fill="#140c08"/>
+      <circle cx="430" cy="248" r="3.4" fill="#ffffff"/>
+      <path d="M409 248 C417 236, 436 236, 447 248" fill="none" stroke="#24130c" stroke-width="4.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- Nariz delicado -->
+    <path d="M390 250 L386 282 C386 288, 396 290, 400 284" fill="none" stroke="#cf9375" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Sorriso caloroso e acolhedor -->
+    <path d="M352 308 C368 336, 412 336, 428 308 C406 314, 374 314, 352 308 Z" fill="#ffffff" stroke="#d16c6c" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M348 306 C369 322, 411 322, 432 306" fill="none" stroke="#c95b62" stroke-width="4" stroke-linecap="round"/>
+    <path d="M362 336 C378 345, 402 345, 418 336" fill="none" stroke="#d48974" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+
+    <!-- Franja e cabelo frontal -->
+    <path d="M298 228 C294 142, 344 102, 398 104 C456 106, 492 152, 482 232 C474 186, 446 164, 414 156 C382 178, 336 188, 298 228 Z" fill="url(#hair)"/>
+    <!-- Reflexo suave no cabelo -->
+    <path d="M348 134 C378 122, 418 124, 444 142" fill="none" stroke="#7c523c" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+
+    <!-- Braço erguido e mão com luva clínica azul-claro segurando o extrator cromado -->
+    <path d="M214 554 C172 628, 174 714, 232 722 C270 726, 298 674, 312 612 L262 562 Z" fill="url(#coat)" stroke="#c7ddf2" stroke-width="3"/>
+
+    <!-- Equipamento: Extrator dermatológico cromado brilhante -->
+    <g transform="translate(262, 476) rotate(-32)">
+      <!-- Haste metálica cromada -->
+      <rect x="-8" y="-36" width="16" height="240" rx="8" fill="url(#steel)" stroke="#627d96" stroke-width="2"/>
+      <!-- Grip recartilhado azul metálico -->
+      <rect x="-10" y="34" width="20" height="84" rx="6" fill="#2176c9" stroke="#0d4b8c" stroke-width="2"/>
+      <g stroke="#8bc8ff" stroke-width="2" opacity=".75">
+        <line x1="-8" y1="48" x2="8" y2="56"/><line x1="-8" y1="62" x2="8" y2="70"/>
+        <line x1="-8" y1="76" x2="8" y2="84"/><line x1="-8" y1="90" x2="8" y2="98"/>
+        <line x1="-8" y1="104" x2="8" y2="112"/>
+      </g>
+      <!-- Argola de extração brilhante na ponta superior -->
+      <ellipse cx="0" cy="-64" rx="22" ry="28" fill="none" stroke="url(#steel)" stroke-width="8"/>
+      <ellipse cx="0" cy="-64" rx="22" ry="28" fill="none" stroke="#536f8a" stroke-width="1.6"/>
+      <!-- Brilho estrela na ponta do equipamento -->
+      <path d="M-16 -86 l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#ffffff"/>
+    </g>
+
+    <!-- Mão com luva nitrílica azul bebê segurando o extrator -->
+    <g transform="translate(244, 520)">
+      <path d="M18 44 C10 14, 30 -8, 56 -6 C74 -4, 86 12, 82 36 L72 78 C64 96, 26 98, 18 76 Z" fill="#cde8ff" stroke="#6aaee8" stroke-width="3"/>
+      <!-- Dedos abraçando o cabo -->
+      <rect x="46" y="4" width="38" height="16" rx="8" fill="#def0ff" stroke="#6aaee8" stroke-width="2.5"/>
+      <rect x="48" y="22" width="40" height="16" rx="8" fill="#def0ff" stroke="#6aaee8" stroke-width="2.5"/>
+      <rect x="44" y="40" width="36" height="15" rx="7.5" fill="#def0ff" stroke="#6aaee8" stroke-width="2.5"/>
+      <path d="M16 40 C26 24, 46 24, 54 38 C58 46, 48 58, 34 56 Z" fill="#e6f4ff" stroke="#6aaee8" stroke-width="2.5"/>
+    </g>
+  </g>
+</svg>

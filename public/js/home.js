@@ -1,4 +1,4 @@
-// Menu inicial: o próprio rosto em 3D desfocado ao fundo, dinheiro, loja, pacientes e modo criador.
+// Menu inicial: doutora em fundo clínico azul e branco, vitrine da loja, missões diárias, pacientes e modo criador.
 const $ = (i) => document.getElementById(i);
 const LOCK = '<i class="lk-i"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></i>', STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z"/></svg>';
 export function initHome(A) { const save = A.save, B = document.body; let want = false, ready = false;
@@ -7,7 +7,7 @@ export function initHome(A) { const save = A.save, B = document.body; let want =
   async function choose(k) { if (k > save.unlocked) { A.deny(); const c = A.chars()[save.unlocked]; A.toast(`Bloqueado. Atenda primeiro: ${c.name}`, 'warn'); return; } if (!ready || k == A.cur()) return; A.click(); ready = false; $('m-pat').querySelectorAll('.mp').forEach(b => b.setAttribute('aria-pressed', +b.dataset.k == k)); $('m-who').textContent = A.chars()[k].name; $('m-n').textContent = `Paciente ${k + 1} de 20`; $('ldt').textContent = 'Preparando'; await A.load(k); ready = true; label(); if (want) play(); }
   function cri() { const on = A.cri(); $('m-cri').setAttribute('aria-checked', on); B.classList.toggle('cria', on); }
   function play() { A.sound(); if (!ready) { want = true; $('m-play').classList.add('wait'); return; } want = false; $('m-play').classList.remove('wait'); B.classList.add('leave'); B.classList.remove('menu'); A.enter(); setTimeout(() => { if (!B.classList.contains('menu')) { $('menu').hidden = true; B.classList.remove('leave'); } }, 900); }
-  $('m-play').onclick = play; $('m-shop').onclick = () => { A.sound(); $('b-shop').click(); }; $('m-set').onclick = () => { A.sound(); A.click(); $('set').hidden = !$('set').hidden; };
+  $('m-play').onclick = play; $('m-shop').onclick = () => { A.sound(); $('b-shop').click(); }; $('m-set').onclick = () => { A.sound(); A.click(); A.closeOthers?.(); $('set').hidden = !$('set').hidden; };
   $('m-cri').onclick = () => { A.sound(); A.click(); A.setCri(!A.cri()); cri(); label(); };
-  function open() { B.classList.remove('leave'); $('menu').hidden = false; B.classList.add('menu'); strip(); cri(); label(); }
+  function open() { B.classList.remove('leave'); $('menu').hidden = false; B.classList.add('menu'); strip(); cri(); label(); A.onOpen?.(); }
   return { open, cri, choose, money: () => { $('m-money').textContent = save.money; }, ready() { ready = true; B.classList.add('live'); label(); if (want) play(); }, isReady: () => ready }; }
